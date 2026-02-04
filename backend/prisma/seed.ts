@@ -1,9 +1,6 @@
-import {
-  PrismaClient,
-  StatusType,
-  SubStatusType,
-  JobType,
-} from '@prisma/client';
+import { StatusType, SubStatusType, JobType } from 'src/generated/prisma/enums';
+import { PrismaClient } from 'src/generated/prisma/client';
+
 const prisma = new PrismaClient();
 
 async function main() {

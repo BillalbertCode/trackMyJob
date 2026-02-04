@@ -3,6 +3,7 @@
 
 generator client {
   provider = "prisma-client"
+  output = "../src/generated/prisma"
 }
 
 datasource db {
@@ -103,6 +104,6 @@ model AuditLog {
   createdAt     DateTime    @default(now()) @map("created_at")
 
   application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-
+  
   @@map("audit_logs")
 }
