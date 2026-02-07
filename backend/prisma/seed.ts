@@ -19,7 +19,8 @@ async function main() {
   await prisma.application.create({
     data: {
       companyName: 'Google',
-      appNamePostulated: 'Senior Backend Developer',
+      positionName: 'Senior Backend Developer',
+      postulationPlatform: 'LinkedIn',
       jobUrl: 'https://www.google.com/careers/123',
       status: StatusType.EN_PROCESO,
       subStatus: SubStatusType.ENTREVISTA,
@@ -52,7 +53,8 @@ async function main() {
   await prisma.application.create({
     data: {
       companyName: 'Startup Tech',
-      appNamePostulated: 'Fullstack Engineer',
+      positionName: 'Fullstack Engineer',
+      postulationPlatform: 'Empresa Career Site',
       status: StatusType.SOLICITADO,
       subStatus: SubStatusType.VISTO,
       postulatedAt: fechaAntigua,
@@ -65,7 +67,8 @@ async function main() {
   await prisma.application.create({
     data: {
       companyName: 'Empresa Sospechosa X',
-      appNamePostulated: 'React Developer',
+      postulationPlatform: 'Indeed',
+      positionName: 'React Developer',
       status: StatusType.ESTAFA,
       subStatus: SubStatusType.PIRATA,
       notes:
@@ -77,7 +80,8 @@ async function main() {
   await prisma.application.create({
     data: {
       companyName: 'Amazon',
-      appNamePostulated: 'Software Engineer',
+      postulationPlatform: 'LinkedIn',
+      positionName: 'Software Engineer',
       status: StatusType.RECHAZADO,
       subStatus: SubStatusType.CV_RECHAZADO,
       notes: 'No pasé el primer filtro de ATS.',

@@ -67,9 +67,10 @@ model Application {
   
   // Usamos camelCase en TS y @map para la DB
   companyName       String        @map("company_name")
-  appNameFound      String?       @map("app_name_found")
-  appNamePostulated String        @map("app_name_postulated")
-  jobUrl            String?       @map("job_url")
+  positionName      String        @map("position_name") // Ej: "Fullstack Developer"
+  platformFound     String?       @map("platform_found") // Ej: "LinkedIn", "Twitter"
+  postulationPlatform String      @map("postulation_platform") // Ej: "Empresa Career Site" o "Easy Apply"
+  jobUrl            String?       @map("job_url") // El link directo al aviso
 
   experienceRequired Int?         @map("experience_required")
   language           LanguageType @default(ES)
