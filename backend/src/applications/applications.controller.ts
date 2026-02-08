@@ -46,22 +46,7 @@ export class ApplicationsController {
       orderBy: pagination.order,
     };
 
-    const [data, total] = await Promise.all([
-      this.applicationsService.findAll(params),
-      this.applicationsService.count(),
-    ]);
-
-    return {
-      data,
-      meta: {
-        page: pagination.page,
-        limit: pagination.limit,
-        total,
-        pages: Math.ceil(total / pagination.limit),
-        hasNext: pagination.page * pagination.limit < total,
-        hasPrev: pagination.page > 1,
-      },
-    };
+    return this.applicationsService.findAll(params);
   }
 
   @Get(':id')
