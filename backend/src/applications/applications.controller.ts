@@ -6,10 +6,13 @@ import {
   Patch,
   Param,
   Delete,
+  Query,
+  ValidationPipe,
 } from '@nestjs/common';
 import { ApplicationsService } from './applications.service';
 import { CreateApplicationDto } from './dto/create-application.dto';
 import { UpdateApplicationDto } from './dto/update-application.dto';
+import { PaginationDto } from 'src/pagination/dto/pagination.dto/pagination.dto';
 
 @Controller('applications')
 export class ApplicationsController {
@@ -21,8 +24,31 @@ export class ApplicationsController {
   }
 
   @Get()
-  findAll() {
-    return this.applicationsService.findAll();
+  async findAll(@Query(ValidationPipe) pagination: PaginationDto) {
+    // convbert page/limit → skip/take
+    const skip = (pagination.page - 1) * pagination.limit;
+    const params = {
+      skip,
+      take: pagination.limit,
+      orderBy: pagination.order,
+    };
+
+    const [data, total] = await Promise.all([
+      this.applicationsService.findAll(params),
+      this.applicationsService.count(),
+    ]);
+
+    return {
+      data,
+      meta: {
+        page: pagination.page,
+        limit: pagination.limit,
+        total,
+        pages: Math.ceil(total / pagination.limit),
+        hasNext: pagination.page * pagination.limit < total,
+        hasPrev: pagination.page > 1,
+      },
+    };
   }
 
   @Get(':id')
