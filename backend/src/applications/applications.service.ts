@@ -11,14 +11,14 @@ export interface PaginationParams {
 
 @Injectable()
 export class ApplicationsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
 
   create(createApplicationDto: CreateApplicationDto) {
     return 'This action adds a new application';
   }
 
   async findAll(params: PaginationParams) {
-    return this.prisma.application.findMany({
+    return await this.prisma.application.findMany({
       skip: params.skip,
       take: params.take,
       orderBy: { createdAt: params.orderBy },
@@ -36,6 +36,16 @@ export class ApplicationsService {
 
   async count() {
     return this.prisma.application.count();
+  }
+
+  async getCompaniesStats() {
+    return await this.prisma.application.groupBy({
+      by: ['companyName'],
+      _count: { id: true },
+      orderBy: {
+        _count: { id: 'desc' },
+      },
+    });
   }
 
   findOne(id: number) {

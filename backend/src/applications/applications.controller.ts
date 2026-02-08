@@ -23,6 +23,19 @@ export class ApplicationsController {
     return this.applicationsService.create(createApplicationDto);
   }
 
+  @Get('/stats/companies')
+  async getCompaniesStats() {
+    const stats = await this.applicationsService.getCompaniesStats();
+    return {
+      data: stats,
+      summary: {
+        totalCompanies: stats.length,
+        totalApplications: stats.reduce((sum, c) => sum + c._count.id, 0),
+        topCompany: stats[0] ? stats[0].companyName : 'Ninguna',
+      },
+    };
+  }
+
   @Get()
   async findAll(@Query(ValidationPipe) pagination: PaginationDto) {
     // convbert page/limit → skip/take
