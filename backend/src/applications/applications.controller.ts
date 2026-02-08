@@ -8,6 +8,7 @@ import {
   Delete,
   Query,
   ValidationPipe,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApplicationsService } from './applications.service';
 import { CreateApplicationDto } from './dto/create-application.dto';
@@ -50,8 +51,8 @@ export class ApplicationsController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.applicationsService.findOne(+id);
+  findOne(@Param('id', ParseUUIDPipe) id: string) {
+    return this.applicationsService.findOne(id);
   }
 
   @Patch(':id')

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { CreateApplicationDto } from './dto/create-application.dto';
 import { UpdateApplicationDto } from './dto/update-application.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -54,7 +54,7 @@ export class ApplicationsService {
       };
     });
 
-    // Calcular metadatos de paginación
+    // Calculate pagination metadata
     const page = Math.floor(params.skip / params.take) + 1;
     const limit = params.take;
     const lastPage = Math.ceil(total / limit);
@@ -86,8 +86,28 @@ export class ApplicationsService {
     });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} application`;
+  async findOne(id: string) {
+    const application = await this.prisma.application.findUnique({
+      where: { id },
+      include: {
+        auditLogs: {
+          orderBy: { createdAt: 'desc' },
+        },
+      },
+    });
+
+    if (!application) {
+      throw new HttpException(
+        `Application with id ${id} not found`,
+        HttpStatus.NOT_FOUND,
+      );
+    }
+
+    const companyStats = await this.prisma.application.count({
+      where: { companyName: application.companyName },
+    });
+
+    return { ...application, totalCompanyPostulations: companyStats };
   }
 
   update(id: number, updateApplicationDto: UpdateApplicationDto) {
