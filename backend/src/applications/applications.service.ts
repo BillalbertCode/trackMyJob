@@ -1,7 +1,23 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateApplicationDto } from './dto/create-application.dto';
 import { UpdateApplicationDto } from './dto/update-application.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
+
+// Define an interface for the return type of findOne
+export interface ApplicationWithCompanyStats {
+  id: string;
+  companyName: string;
+  positionName: string;
+  status: any; // Adjust types based on your Prisma schema
+  subStatus: any; // Adjust types based on your Prisma schema
+  offerDate: Date | null;
+  createdAt: Date;
+  // If auditLogs are included, you might want to type them here too
+  auditLogs?: any[]; // Example, replace 'any' with actual AuditLog type if available
+
+  totalCompanyPostulations: number;
+  companyIsRepeated: boolean;
+}
 
 export interface PaginationParams {
   skip: number;
@@ -86,7 +102,8 @@ export class ApplicationsService {
     });
   }
 
-  async findOne(id: string) {
+  async findOne(id: string): Promise<ApplicationWithCompanyStats> {
+    // id a number y Promise<ApplicationWithCompanyStats>
     const application = await this.prisma.application.findUnique({
       where: { id },
       include: {
@@ -97,17 +114,23 @@ export class ApplicationsService {
     });
 
     if (!application) {
-      throw new HttpException(
-        `Application with id ${id} not found`,
-        HttpStatus.NOT_FOUND,
-      );
+      // Usando NotFoundException para mayor claridad semántica
+      throw new NotFoundException(`Application with ID ${id} not found.`);
     }
 
-    const companyStats = await this.prisma.application.count({
+    const totalCompanyPostulations = await this.prisma.application.count({
       where: { companyName: application.companyName },
     });
 
-    return { ...application, totalCompanyPostulations: companyStats };
+    // Añadir el flag isRepeated
+    const companyIsRepeated = totalCompanyPostulations > 1;
+
+    // Devolver el objeto de aplicación enriquecido
+    return {
+      ...application,
+      totalCompanyPostulations,
+      companyIsRepeated,
+    };
   }
 
   update(id: number, updateApplicationDto: UpdateApplicationDto) {
