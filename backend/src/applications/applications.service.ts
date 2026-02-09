@@ -8,8 +8,8 @@ export interface ApplicationWithCompanyStats {
   id: string;
   companyName: string;
   positionName: string;
-  status: any; // Adjust types based on your Prisma schema
-  subStatus: any; // Adjust types based on your Prisma schema
+  status: string; // Adjust types based on your Prisma schema
+  subStatus?: string; // Adjust types based on your Prisma schema
   offerDate: Date | null;
   createdAt: Date;
   // If auditLogs are included, you might want to type them here too
@@ -29,8 +29,22 @@ export interface PaginationParams {
 export class ApplicationsService {
   constructor(private prisma: PrismaService) {}
 
-  create(createApplicationDto: CreateApplicationDto) {
-    return 'This action adds a new application';
+  async create(createApplicationDto: CreateApplicationDto) {
+    return await this.prisma.application.create({
+      data: {
+        ...createApplicationDto,
+        // Create the initial audit log entry for the creation of the application
+        auditLogs: {
+          create: {
+            toStatus: createApplicationDto.status || 'SOLICITADO',
+            notes: 'Creación de la postulación',
+          },
+        },
+      },
+      include: {
+        auditLogs: true,
+      },
+    });
   }
 
   async findAll(params: PaginationParams) {
