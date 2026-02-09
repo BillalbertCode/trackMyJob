@@ -2,17 +2,17 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateApplicationDto } from './dto/create-application.dto';
 import { UpdateApplicationDto } from './dto/update-application.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { StatusType, SubStatusType } from 'src/generated/prisma/enums'; // Added import for enums
 
 // Define an interface for the return type of findOne
 export interface ApplicationWithCompanyStats {
   id: string;
   companyName: string;
   positionName: string;
-  status: string; // Adjust types based on your Prisma schema
-  subStatus?: string; // Adjust types based on your Prisma schema
-  offerDate: Date | null;
+  status: StatusType; // Corrected type
+  subStatus?: SubStatusType; // Corrected type and made optional
+  offerDate?: Date | null; // Made optional
   createdAt: Date;
-  // If auditLogs are included, you might want to type them here too
   auditLogs?: any[]; // Example, replace 'any' with actual AuditLog type if available
 
   totalCompanyPostulations: number;
@@ -29,14 +29,25 @@ export interface PaginationParams {
 export class ApplicationsService {
   constructor(private prisma: PrismaService) {}
 
-  async create(createApplicationDto: CreateApplicationDto) {
-    return await this.prisma.application.create({
+  async create(
+    createApplicationDto: CreateApplicationDto,
+  ): Promise<ApplicationWithCompanyStats> {
+    const { status, subStatus, ...applicationData } = createApplicationDto;
+
+    const initialStatus = status ?? StatusType.SOLICITADO;
+    const initialSubStatus = subStatus ?? SubStatusType.SOLICITADO;
+
+    const newApplication = await this.prisma.application.create({
       data: {
-        ...createApplicationDto,
-        // Create the initial audit log entry for the creation of the application
+        ...applicationData,
+        status: initialStatus,
+        subStatus: initialSubStatus,
         auditLogs: {
           create: {
-            toStatus: createApplicationDto.status || 'SOLICITADO',
+            toStatus: initialStatus,
+            fromStatus: undefined,
+            toSubStatus: initialSubStatus,
+            fromSubStatus: undefined,
             notes: 'Creación de la postulación',
           },
         },
@@ -45,6 +56,17 @@ export class ApplicationsService {
         auditLogs: true,
       },
     });
+
+    const totalCompanyPostulations = await this.prisma.application.count({
+      where: { companyName: newApplication.companyName },
+    });
+    const companyIsRepeated = totalCompanyPostulations > 1;
+
+    return {
+      ...newApplication,
+      totalCompanyPostulations,
+      companyIsRepeated,
+    };
   }
 
   async findAll(params: PaginationParams) {
