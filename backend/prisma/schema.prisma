@@ -102,6 +102,8 @@ model AuditLog {
   applicationId String      @map("application_id")
   fromStatus    StatusType? @map("from_status")
   toStatus      StatusType  @map("to_status")
+  fromSubStatus SubStatusType? @map("from_sub_status")
+  toSubStatus   SubStatusType? @map("to_sub_status")
   notes         String?     @db.Text
   createdAt     DateTime    @default(now()) @map("created_at")
 
