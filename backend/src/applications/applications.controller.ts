@@ -61,7 +61,7 @@ export class ApplicationsController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.applicationsService.remove(+id);
+  remove(@Param('id', ParseUUIDPipe) id: string) {
+    return this.applicationsService.remove(id);
   }
 }

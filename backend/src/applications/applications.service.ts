@@ -3,6 +3,7 @@ import { CreateApplicationDto } from './dto/create-application.dto';
 import { UpdateApplicationDto } from './dto/update-application.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { StatusType, SubStatusType } from 'src/generated/prisma/enums'; // Added import for enums
+import { AuditLog } from 'src/generated/prisma/client';
 
 // Define an interface for the return type of findOne
 export interface ApplicationWithCompanyStats {
@@ -13,7 +14,7 @@ export interface ApplicationWithCompanyStats {
   subStatus?: SubStatusType; // Corrected type and made optional
   offerDate?: Date | null; // Made optional
   createdAt: Date;
-  auditLogs?: any[]; // Example, replace 'any' with actual AuditLog type if available
+  auditLogs?: AuditLog[]; // Example, replace 'any' with actual AuditLog type if available
 
   totalCompanyPostulations: number;
   companyIsRepeated: boolean;
@@ -173,7 +174,9 @@ export class ApplicationsService {
     return `This action updates a #${id} application`;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} application`;
+  async remove(id: string) {
+    return await this.prisma.application.delete({
+      where: { id },
+    });
   }
 }
