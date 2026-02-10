@@ -3,7 +3,7 @@ import { CreateApplicationDto } from './dto/create-application.dto';
 import { UpdateApplicationDto } from './dto/update-application.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { StatusType, SubStatusType } from 'src/generated/prisma/enums'; // Added import for enums
-import { AuditLog } from 'src/generated/prisma/client';
+import { AuditLogModel } from 'src/generated/prisma/models';
 
 // Define an interface for the return type of findOne
 export interface ApplicationWithCompanyStats {
@@ -14,7 +14,7 @@ export interface ApplicationWithCompanyStats {
   subStatus?: SubStatusType; // Corrected type and made optional
   offerDate?: Date | null; // Made optional
   createdAt: Date;
-  auditLogs?: AuditLog[]; // Example, replace 'any' with actual AuditLog type if available
+  auditLogs?: AuditLogModel[]; // Example, replace 'any' with actual AuditLog type if available
 
   totalCompanyPostulations: number;
   companyIsRepeated: boolean;
@@ -174,9 +174,16 @@ export class ApplicationsService {
     return `This action updates a #${id} application`;
   }
 
-  async remove(id: string) {
-    return await this.prisma.application.delete({
+  async remove(id: string): Promise<ApplicationWithCompanyStats> {
+    // Reutilizamos `this.findOne(id)` que ya lanza NotFoundException si no existe.
+    const applicationToRemove = await this.findOne(id);
+
+    // Paso 2: Si la aplicación fue encontrada (no se lanzó excepción en findOne), procedemos con la eliminación.
+    await this.prisma.application.delete({
       where: { id },
     });
+
+    // Paso 3: Devolvemos el objeto de la aplicación que fue eliminada, ya enriquecido.
+    return applicationToRemove;
   }
 }
