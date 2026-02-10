@@ -170,8 +170,33 @@ export class ApplicationsService {
     };
   }
 
-  update(id: number, updateApplicationDto: UpdateApplicationDto) {
-    return `This action updates a #${id} application`;
+  async update(id: string, updateApplicationDto: UpdateApplicationDto) {
+    const currentApp = await this.findOne(id);
+
+    return await this.prisma.$transaction(async (tx) => {
+      const updatedApp = await tx.application.update({
+        where: { id },
+        data: {
+          ...updateApplicationDto,
+        },
+      });
+
+      if (updateApplicationDto.status || updateApplicationDto.subStatus) {
+        await tx.auditLog.create({
+          data: {
+            applicationId: id,
+            fromStatus: currentApp.status,
+            toStatus: updatedApp.status,
+            fromSubStatus: currentApp.subStatus,
+            toSubStatus: updatedApp.subStatus,
+            notes:
+              updateApplicationDto.notes || 'Actualización de estado/subestado',
+          },
+        });
+      }
+
+      return updatedApp;
+    });
   }
 
   async remove(id: string): Promise<ApplicationWithCompanyStats> {
