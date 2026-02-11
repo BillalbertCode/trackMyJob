@@ -174,17 +174,16 @@ export class ApplicationsService {
     id: string,
     updateApplicationDto: UpdateApplicationDto,
   ): Promise<ApplicationWithCompanyStats> {
-    // 1. Obtener la aplicación actual para verificar existencia y comparar estados
     const currentApp = await this.findOne(id);
 
-    // Desestructurar status y subStatus del DTO para fácil comparación
+    // Desestructurar status, subStatus y auditLogNotes del DTO
     const {
       status: newStatus,
       subStatus: newSubStatus,
-      ...updateData
+      auditLogNotes, // <--- Extraemos el nuevo campo
+      ...updateData // <--- updateData ahora contiene el resto, incluyendo `notes` de la aplicación
     } = updateApplicationDto;
 
-    // Determinar si hay cambios reales en status o subStatus
     const statusChanged =
       newStatus !== undefined && newStatus !== currentApp.status;
     const subStatusChanged =
@@ -193,40 +192,31 @@ export class ApplicationsService {
     const needsAuditLog = statusChanged || subStatusChanged;
 
     await this.prisma.$transaction(async (tx) => {
-      // 2. Actualizar la aplicación con los datos proporcionados
       await tx.application.update({
         where: { id },
         data: {
-          ...updateData,
-          // Condicionalmente aplicar status y subStatus solo si están presentes en el DTO
+          ...updateData, // <--- Aquí se incluye el `notes` general de la aplicación
           ...(newStatus !== undefined && { status: newStatus }),
           ...(newSubStatus !== undefined && { subStatus: newSubStatus }),
         },
       });
 
-      // 3. Crear AuditLog solo si hubo cambios reales en status o subStatus
       if (needsAuditLog) {
         await tx.auditLog.create({
           data: {
             applicationId: id,
-            fromStatus: currentApp.status, // El status que tenía antes
-            toStatus: newStatus || currentApp.status, // El nuevo status si se proporcionó, sino el que ya tenía
-            fromSubStatus: currentApp.subStatus, // El subStatus que tenía antes
-            toSubStatus: newSubStatus || currentApp.subStatus, // El nuevo subStatus si se proporcionó, sino el que ya tenía
-            notes:
-              updateApplicationDto.notes || 'Actualización de la postulación', // Puedes personalizar las notas según tus necesidades
+            fromStatus: currentApp.status,
+            toStatus: newStatus || currentApp.status,
+            fromSubStatus: currentApp.subStatus,
+            toSubStatus: newSubStatus || currentApp.subStatus,
+            notes: auditLogNotes || 'Actualización de estado/subestado', // <--- Usamos el nuevo campo
           },
         });
       }
-      // La transacción termina aquí.
     });
 
-    // 4. Obtener y devolver la aplicación enriquecida post-actualización
-    // Volvemos a llamar a findOne para obtener la versión más reciente y enriquecida
-    // de la aplicación (incluyendo el AuditLog recién creado y las estadísticas de la compañía).
     return await this.findOne(id);
   }
-
   async remove(id: string): Promise<ApplicationWithCompanyStats> {
     // Reutilizamos `this.findOne(id)` que ya lanza NotFoundException si no existe.
     const applicationToRemove = await this.findOne(id);
