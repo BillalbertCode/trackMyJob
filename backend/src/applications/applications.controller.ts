@@ -10,22 +10,28 @@ import {
   ValidationPipe,
   ParseUUIDPipe,
 } from '@nestjs/common';
-import { ApplicationsService } from './applications.service';
+import {
+  ApplicationsService,
+  ApplicationWithCompanyStats,
+} from './applications.service';
 import { CreateApplicationDto } from './dto/create-application.dto';
 import { UpdateApplicationDto } from './dto/update-application.dto';
 import { PaginationDto } from 'src/pagination/dto/pagination.dto/pagination.dto';
+import { PaginatedResponse } from 'src/pagination/interfaces/pagination.interface'; // <- Nuevo import
 
 @Controller('applications')
 export class ApplicationsController {
   constructor(private readonly applicationsService: ApplicationsService) {}
 
   @Post()
-  create(@Body() createApplicationDto: CreateApplicationDto) {
+  async create(
+    @Body() createApplicationDto: CreateApplicationDto,
+  ): Promise<ApplicationWithCompanyStats> {
     return this.applicationsService.create(createApplicationDto);
   }
 
   @Get('/stats/companies')
-  async getCompaniesStats() {
+  async getCompaniesStats(): Promise<any> {
     const stats = await this.applicationsService.getCompaniesStats();
     return {
       data: stats,
@@ -38,8 +44,9 @@ export class ApplicationsController {
   }
 
   @Get()
-  async findAll(@Query(ValidationPipe) pagination: PaginationDto) {
-    // convbert page/limit → skip/take
+  async findAll(
+    @Query(ValidationPipe) pagination: PaginationDto,
+  ): Promise<PaginatedResponse<ApplicationWithCompanyStats>> {
     const skip = (pagination.page - 1) * pagination.limit;
     const params = {
       skip,
@@ -51,20 +58,24 @@ export class ApplicationsController {
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
+  async findOne(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ApplicationWithCompanyStats> {
     return this.applicationsService.findOne(id);
   }
 
   @Patch(':id')
-  update(
+  async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() updateApplicationDto: UpdateApplicationDto,
-  ) {
+  ): Promise<ApplicationWithCompanyStats> {
     return this.applicationsService.update(id, updateApplicationDto);
   }
 
   @Delete(':id')
-  remove(@Param('id', ParseUUIDPipe) id: string) {
+  async remove(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ApplicationWithCompanyStats> {
     return this.applicationsService.remove(id);
   }
 }

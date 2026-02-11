@@ -3,28 +3,15 @@ import { CreateApplicationDto } from './dto/create-application.dto';
 import { UpdateApplicationDto } from './dto/update-application.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { StatusType, SubStatusType } from 'src/generated/prisma/enums'; // Added import for enums
-import { AuditLogModel } from 'src/generated/prisma/models';
+import { PaginationParams } from 'src/pagination/interfaces/pagination.interface';
+import { AuditLog, Application } from 'src/generated/prisma/client';
 
 // Define an interface for the return type of findOne
-export interface ApplicationWithCompanyStats {
-  id: string;
-  companyName: string;
-  positionName: string;
-  status: StatusType; // Corrected type
-  subStatus?: SubStatusType; // Corrected type and made optional
-  offerDate?: Date | null; // Made optional
-  createdAt: Date;
-  auditLogs?: AuditLogModel[]; // Example, replace 'any' with actual AuditLog type if available
-
+export type ApplicationWithCompanyStats = Application & {
+  auditLogs?: AuditLog[];
   totalCompanyPostulations: number;
   companyIsRepeated: boolean;
-}
-
-export interface PaginationParams {
-  skip: number;
-  take: number;
-  orderBy: 'asc' | 'desc';
-}
+};
 
 @Injectable()
 export class ApplicationsService {
@@ -78,15 +65,6 @@ export class ApplicationsService {
         skip: params.skip,
         take: params.take,
         orderBy: { createdAt: params.orderBy },
-        select: {
-          id: true,
-          companyName: true,
-          positionName: true,
-          status: true,
-          subStatus: true,
-          offerDate: true,
-          createdAt: true,
-        },
       }),
       this.prisma.application.groupBy({
         by: ['companyName'],
@@ -99,11 +77,11 @@ export class ApplicationsService {
       const stats = companyCounts.find(
         (c) => c.companyName === app.companyName,
       );
-      const totalPostulationsInThisCompany = stats?._count?.id || 0;
+      const postulationsCount = stats?._count?.id || 0;
       return {
         ...app,
-        totalPostulationsInThisCompany: totalPostulationsInThisCompany,
-        isRepeated: totalPostulationsInThisCompany > 1,
+        totalCompanyPostulations: postulationsCount,
+        companyIsRepeated: postulationsCount > 1,
       };
     });
 
@@ -217,6 +195,7 @@ export class ApplicationsService {
 
     return await this.findOne(id);
   }
+
   async remove(id: string): Promise<ApplicationWithCompanyStats> {
     // Reutilizamos `this.findOne(id)` que ya lanza NotFoundException si no existe.
     const applicationToRemove = await this.findOne(id);
