@@ -2,6 +2,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useState } from "react";
+import { ApplicationFormDialog} from "./applications/components/createApplication";
 
 export default function Home() {
 
@@ -43,6 +44,7 @@ export default function Home() {
               <Button variant="default" onClick={getData} >Click to API</Button>
             </CardFooter>
           </Card>
+          <ApplicationFormDialog/>
       </main>
     </div>
   );
