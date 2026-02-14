@@ -224,7 +224,7 @@ export function ApplicationFormDialog() {
           </DialogHeader>
 
           <ScrollArea className="h-[60vh] pr-4">
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4 p-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="companyName">
