@@ -1,0 +1,9 @@
+{
+  "name": "trackmyjob",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend",
+    "packages/*"
+  ]
+}
