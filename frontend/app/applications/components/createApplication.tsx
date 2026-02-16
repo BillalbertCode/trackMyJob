@@ -4,7 +4,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
 import toast, { Toaster } from 'react-hot-toast';
 
 import { Button } from '@/components/ui/button';
@@ -31,29 +30,9 @@ import {
   SubStatusType,
   LanguageType,
   JobType,
-} from '@/app/applications/types/enums';
-
-
-const createApplicationSchema = z.object({
-  companyName: z.string().min(1, 'El nombre de la empresa es requerido'),
-  positionName: z.string().min(1, 'El nombre de la posición es requerido'),
-  postulationPlatform: z.string().min(1, 'La plataforma de postulación es requerida'),
-  jobUrl: z.string().url('La URL del trabajo debe ser válida').optional().or(z.literal('')),
-  experienceRequired: z.number().int().min(0, "La experiencia debe ser un número positivo").optional().or(z.literal('')),
-  userScore: z.number().optional().or(z.literal('')),
-  language: z.enum(LanguageType).optional(),
-  typeJob: z.enum(JobType).optional(),
-  status: z.enum(StatusType).optional(),
-  subStatus: z.enum(SubStatusType).optional(),
-  offerDate: z.string().optional().or(z.literal('')),
-  platformFound: z.string().optional(),
-  salaryRange: z.string().optional(),
-  location: z.string().optional(),
-  typeContract: z.string().optional(),
-  aboutJob: z.string().optional(),
-  cvSend: z.string().optional(),
-  notes: z.string().optional(),
-});
+  ApplicationSchema,
+  IApplication
+} from '@trackmyjob/common';
 
 const DRAFT_KEY = 'application-form-draft';
 const DRAFT_INTERVAL = 5000;
@@ -63,8 +42,8 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 export function ApplicationFormDialog() {
   const [open, setOpen] = useState(false);
   
-  const form = useForm<z.infer<typeof createApplicationSchema>>({
-    resolver: zodResolver(createApplicationSchema),
+  const form = useForm<IApplication>({
+    resolver: zodResolver(ApplicationSchema),
     defaultValues: {
       companyName: "",
       positionName: "",
@@ -127,7 +106,7 @@ export function ApplicationFormDialog() {
   }, [open, saveDraft]);
 
   // Lógica de Envío
-  const onSubmit = async (data: z.infer<typeof createApplicationSchema>) => {
+  const onSubmit = async (data: IApplication) => {
     if (!API_URL) {
       toast.error("La URL de la API no está configurada.", { icon: <ServerOff/> });
       return;

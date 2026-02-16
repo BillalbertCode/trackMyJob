@@ -19,7 +19,8 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@trackmyjob/common/*": ["../packages/common/src/index.ts"]
     }
   },
   "include": [
