@@ -50,27 +50,6 @@ export const JobType = {
 
 export type JobType = (typeof JobType)[keyof typeof JobType]
 
-export interface CreateApplicationDto {
-  companyName: string;
-  positionName: string;
-  platformFound?: string;
-  postulationPlatform: string;
-  jobUrl?: string;
-  experienceRequired?: number;
-  language?: LanguageType;
-  salaryRange?: string;
-  location?: string;
-  typeJob?: JobType;
-  typeContract?: string;
-  aboutJob?: string;
-  userScore?: number;
-  notes?: string;
-  cvSend?: string;
-  status?: StatusType;
-  subStatus?: SubStatusType;
-  offerDate?: Date;
-}
-
 export const ApplicationSchema = z.object({
   companyName: z.string().min(1, 'El nombre de la empresa es requerido'),
   positionName: z.string().min(1, 'El nombre de la posición es requerido'),

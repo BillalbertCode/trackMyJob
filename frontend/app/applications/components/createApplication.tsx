@@ -31,7 +31,7 @@ import {
   LanguageType,
   JobType,
   ApplicationSchema,
-  IApplication
+  IApplication,
 } from '@trackmyjob/common';
 
 const DRAFT_KEY = 'application-form-draft';
