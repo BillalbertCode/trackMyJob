@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client"
+  output = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// --- DEFINICIÓN DE ENUMS ---
+
+enum StatusType {
+  SOLICITADO
+  EN_PROCESO
+  RECHAZADO
+  ESTAFA
+}
+
+enum SubStatusType {
+  // Solicitado
+  SOLICITADO
+  RA
+  VISTO
+  DESCARGADO
+  NO_RETENIDO
+  REITERACION
+
+  // En proceso
+  GMAIL_RESPONSE
+  OTHER_PROCESO
+  ENTREVISTA
+  ENTREVISTA_LVL2
+  RECORDATORIO
+  CONVERSACION
+
+  // Rechazado
+  SOLICITUD_CERRADA
+  CV_RECHAZADO
+  NOT_RESPONSE
+
+  // Estafa
+  FANTASMA
+  FIRE
+  PIRATA
+}
+
+enum LanguageType {
+  ES
+  EN
+}
+
+enum JobType {
+  REMOTO
+  PRESENCIAL
+  HIBRIDO
+}
+
+// --- DEFINICIÓN DE TABLAS ---
+
+model Application {
+  id                String        @id @default(uuid())
+  
+  // Usamos camelCase en TS y @map para la DB
+  companyName       String        @map("company_name")
+  positionName      String        @map("position_name") // Ej: "Fullstack Developer"
+  platformFound     String?       @map("platform_found") // Ej: "LinkedIn", "Twitter"
+  postulationPlatform String      @map("postulation_platform") // Ej: "Empresa Career Site" o "Easy Apply"
+  jobUrl            String?       @map("job_url") // El link directo al aviso
+
+  experienceRequired Int?         @map("experience_required")
+  language           LanguageType @default(ES)
+  salaryRange        String?      @map("salary_range")
+  location           String?
+  typeJob            JobType      @default(REMOTO) @map("type_job")
+  typeContract       String?      @map("type_contract")
+  aboutJob           String?      @db.Text @map("about_job")
+
+  userScore          Int?         @default(0) @map("user_score")
+  notes              String?      @db.Text
+  cvSend             String?      @map("cv_send")
+
+  status             StatusType    @default(SOLICITADO)
+  subStatus          SubStatusType @default(SOLICITADO) @map("sub_status")
+
+  offerDate          DateTime?     @map("offer_date")
+  postulatedAt       DateTime      @default(now()) @map("postulated_at")
+  createdAt          DateTime      @default(now()) @map("created_at")
+  lastActivity       DateTime      @updatedAt @map("last_activity")
+
+  auditLogs          AuditLog[]
+
+  @@map("applications")
+}
+
+model AuditLog {
+  id            String      @id @default(uuid())
+  applicationId String      @map("application_id")
+  fromStatus    StatusType? @map("from_status")
+  toStatus      StatusType  @map("to_status")
+  fromSubStatus SubStatusType? @map("from_sub_status")
+  toSubStatus   SubStatusType? @map("to_sub_status")
+  notes         String?     @db.Text
+  createdAt     DateTime    @default(now()) @map("created_at")
+
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  
+  @@map("audit_logs")
+}
