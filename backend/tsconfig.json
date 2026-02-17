@@ -15,7 +15,7 @@
     "outDir": "./dist",
     "baseUrl": "./",
     "paths": {
-      "@trackmyjob/common/*": ["../packages/common/src/index.ts"]
+
     },
     "incremental": true,
     "skipLibCheck": true,

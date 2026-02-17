@@ -1,8 +1,19 @@
 {
   "name": "@trackmyjob/common",
   "version": "1.0.0",
-  "main": "src/index.ts",
-  "types": "src/index.ts",
+  "exports": {
+    "./server": {
+      "types": "./src/server.ts",
+      "node": "./src/server.ts",
+      "default": "./src/server.ts"
+    },
+    "./browser": {
+      "types": "./src/browser.d.ts",
+      "browser": "./src/browser.ts",
+      "default": "./src/browser.ts"
+    }
+  },
+  "private": true,
   "dependencies": {
     "zod": "^4.3.6"
   }

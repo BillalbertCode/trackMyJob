@@ -32,7 +32,7 @@ import {
   JobType,
   ApplicationSchema,
   IApplication,
-} from '@trackmyjob/common';
+} from '@trackmyjob/common/browser';
 
 const DRAFT_KEY = 'application-form-draft';
 const DRAFT_INTERVAL = 5000;

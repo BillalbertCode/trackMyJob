@@ -1,5 +1,5 @@
 import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
-import { PrismaClient } from '@trackmyjob/common/src/generated/prisma/client';
+import { PrismaClient } from '@trackmyjob/common/server';
 import { PrismaPg } from '@prisma/adapter-pg';
 
 @Injectable()

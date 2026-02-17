@@ -13,7 +13,7 @@ import {
   SubStatusType,
   LanguageType,
   JobType,
-} from '@trackmyjob/common/src/generated/prisma/enums';
+} from '@trackmyjob/common/server';
 
 export class CreateApplicationDto {
   @IsString()

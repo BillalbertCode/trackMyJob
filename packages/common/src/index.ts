@@ -1,3 +1,1 @@
-export { prisma } from './client';
-export * from './generated/prisma/client';
-export * from './application.schema';
+// ola soi omelo chino

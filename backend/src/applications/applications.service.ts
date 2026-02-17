@@ -8,7 +8,7 @@ import {
   Application,
   StatusType,
   SubStatusType,
-} from '@trackmyjob/common/src/generated/prisma/client';
+} from '@trackmyjob/common/server';
 
 // Define an interface for the return type of findOne
 export type ApplicationWithCompanyStats = Application & {
