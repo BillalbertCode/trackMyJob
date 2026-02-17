@@ -25,7 +25,6 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@
 
 import { Save, Send, Trash2, Plus, NotepadText, Trash, FileCheck, FileX, ServerOff } from 'lucide-react';
 import {
-  // CreateApplicationDto, // Ya no se necesita, Zod lo infiere
   StatusType,
   SubStatusType,
   LanguageType,

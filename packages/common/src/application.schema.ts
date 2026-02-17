@@ -1,49 +1,31 @@
-import { z } from 'zod';
+import { z } from "zod";
 import {
   StatusType,
   SubStatusType,
   LanguageType,
   JobType,
-} from './generated/prisma/enums';
+} from "./generated/prisma/enums";
 
-// Schema principal mejorado
-export const ApplicationSchema = 
-  z.object({
-  companyName: z.string().min(1, 'El nombre de la empresa es requerido'),
-  positionName: z.string().min(1, 'El nombre de la posición es requerido'),
-  postulationPlatform: z.string().min(1, 'La plataforma de postulación es requerida'),
-  jobUrl: z.url('La URL del trabajo debe ser válida').optional().or(z.literal('')),
-  experienceRequired: z.number().int().min(0, "La experiencia debe ser un número positivo").optional().or(z.literal('')),
-  userScore: z.number().optional().or(z.literal('')),
-  language: z.enum(LanguageType).optional(),
-  typeJob: z.enum(JobType).optional(),
-  status: z.enum(StatusType).optional(),
-  subStatus: z.enum(SubStatusType).optional(),
-  offerDate: z.string().optional().or(z.literal('')),
+export const CreateApplicationSchema = z.object({
+  companyName: z.string().min(1, "Company name is required"),
+  positionName: z.string().min(1, "Position name is required"),
   platformFound: z.string().optional(),
+  postulationPlatform: z.string().min(1, "Postulation platform is required"),
+  jobUrl: z.url("Invalid URL").optional(),
+  experienceRequired: z.number("Experience required must be a number").int("Experience required must be an integer").optional(),
+  language: z.enum(LanguageType).optional(),
   salaryRange: z.string().optional(),
-  location: z.string().optional(),
+  location: z.string().optional(), // validate location on the future
+  typeJob: z.enum(JobType).optional(),
   typeContract: z.string().optional(),
   aboutJob: z.string().optional(),
-  cvSend: z.string().optional(),
+  userScore: z.number("User score must be a number").int().optional(),
   notes: z.string().optional(),
-}); // Añade .strict() para evitar campos no definidos
+  cvSend: z.string().optional(),
+  status: z.enum(StatusType).optional(),
+  subStatus: z.enum(SubStatusType).optional(),
+  offerDate: z.date("Invalid date format").optional(),
+});
 
-export type IApplication = z.infer<typeof ApplicationSchema>;
-
-// Helpers útiles
-export const validateApplication = (data: unknown) => {
-  return ApplicationSchema.safeParse(data);
-};
-
-export const partialApplicationSchema = ApplicationSchema.partial();
-export type IPartialApplication = z.infer<typeof partialApplicationSchema>;
-
-// Ejemplo de schema para crear una aplicación (campos requeridos)
-export const CreateApplicationSchema = ApplicationSchema.pick({
-  companyName: true,
-  positionName: true,
-  postulationPlatform: true,
-}).required();
-
-export type ICreateApplication = z.infer<typeof CreateApplicationSchema>;
+export type CreateApplicationInput = z.input<typeof CreateApplicationSchema>;
+export type CreateApplication = z.output<typeof CreateApplicationSchema>;
