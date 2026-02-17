@@ -2,11 +2,12 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateApplicationDto } from './dto/create-application.dto';
 import { UpdateApplicationDto } from './dto/update-application.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { StatusType, SubStatusType } from 'src/generated/prisma/enums'; // Added import for enums
 import { PaginationParams } from 'src/pagination/interfaces/pagination.interface';
 import {
   AuditLog,
   Application,
+  StatusType,
+  SubStatusType,
 } from '@trackmyjob/common/src/generated/prisma/client';
 
 // Define an interface for the return type of findOne

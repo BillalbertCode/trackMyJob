@@ -1,54 +1,11 @@
 import { z } from 'zod';
 
-export const StatusType = {
-  SOLICITADO: 'SOLICITADO',
-  EN_PROCESO: 'EN_PROCESO',
-  RECHAZADO: 'RECHAZADO',
-  ESTAFA: 'ESTAFA'
-} as const
-
-export type StatusType = (typeof StatusType)[keyof typeof StatusType]
-
-
-export const SubStatusType = {
-  SOLICITADO: 'SOLICITADO',
-  RA: 'RA',
-  VISTO: 'VISTO',
-  DESCARGADO: 'DESCARGADO',
-  NO_RETENIDO: 'NO_RETENIDO',
-  REITERACION: 'REITERACION',
-  GMAIL_RESPONSE: 'GMAIL_RESPONSE',
-  OTHER_PROCESO: 'OTHER_PROCESO',
-  ENTREVISTA: 'ENTREVISTA',
-  ENTREVISTA_LVL2: 'ENTREVISTA_LVL2',
-  RECORDATORIO: 'RECORDATORIO',
-  CONVERSACION: 'CONVERSACION',
-  SOLICITUD_CERRADA: 'SOLICITUD_CERRADA',
-  CV_RECHAZADO: 'CV_RECHAZADO',
-  NOT_RESPONSE: 'NOT_RESPONSE',
-  FANTASMA: 'FANTASMA',
-  FIRE: 'FIRE',
-  PIRATA: 'PIRATA'
-} as const
-
-export type SubStatusType = (typeof SubStatusType)[keyof typeof SubStatusType]
-
-
-export const LanguageType = {
-  ES: 'ES',
-  EN: 'EN'
-} as const
-
-export type LanguageType = (typeof LanguageType)[keyof typeof LanguageType]
-
-
-export const JobType = {
-  REMOTO: 'REMOTO',
-  PRESENCIAL: 'PRESENCIAL',
-  HIBRIDO: 'HIBRIDO'
-} as const
-
-export type JobType = (typeof JobType)[keyof typeof JobType]
+import {
+  StatusType,
+  SubStatusType,
+  LanguageType,
+  JobType,
+} from './generated/prisma/enums';
 
 export const ApplicationSchema = z.object({
   companyName: z.string().min(1, 'El nombre de la empresa es requerido'),
