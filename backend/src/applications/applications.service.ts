@@ -4,7 +4,10 @@ import { UpdateApplicationDto } from './dto/update-application.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { StatusType, SubStatusType } from 'src/generated/prisma/enums'; // Added import for enums
 import { PaginationParams } from 'src/pagination/interfaces/pagination.interface';
-import { AuditLog, Application } from 'src/generated/prisma/client';
+import {
+  AuditLog,
+  Application,
+} from '@trackmyjob/common/src/generated/prisma/client';
 
 // Define an interface for the return type of findOne
 export type ApplicationWithCompanyStats = Application & {
