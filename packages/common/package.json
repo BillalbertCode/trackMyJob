@@ -8,7 +8,7 @@
       "default": "./src/server.ts"
     },
     "./browser": {
-      "types": "./src/browser.d.ts",
+      "types": "./src/browser.ts",
       "browser": "./src/browser.ts",
       "default": "./src/browser.ts"
     }

@@ -30,8 +30,8 @@ import {
   SubStatusType,
   LanguageType,
   JobType,
-  ApplicationSchema,
-  IApplication,
+  CreateApplicationSchema,
+  CreateApplication,
 } from '@trackmyjob/common/browser';
 
 const DRAFT_KEY = 'application-form-draft';
@@ -42,8 +42,8 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 export function ApplicationFormDialog() {
   const [open, setOpen] = useState(false);
   
-  const form = useForm<IApplication>({
-    resolver: zodResolver(ApplicationSchema),
+  const form = useForm<CreateApplication>({
+    resolver: zodResolver(CreateApplicationSchema),
     defaultValues: {
       companyName: "",
       positionName: "",
@@ -57,9 +57,9 @@ export function ApplicationFormDialog() {
       aboutJob: "",
       cvSend: "",
       notes: "",
-      offerDate: "",
-      experienceRequired: "", // Set default to empty string for number inputs
-      userScore: "", // Set default to empty string for number inputs
+      offerDate: undefined,
+      experienceRequired: 0, // Set default to empty string for number inputs
+      userScore: 0, // Set default to empty string for number inputs
     },
     mode: "onBlur", // Validar cuando el usuario sale del campo
   });
@@ -106,7 +106,7 @@ export function ApplicationFormDialog() {
   }, [open, saveDraft]);
 
   // Lógica de Envío
-  const onSubmit = async (data: IApplication) => {
+  const onSubmit = async (data: CreateApplication) => {
     if (!API_URL) {
       toast.error("La URL de la API no está configurada.", { icon: <ServerOff/> });
       return;
@@ -566,7 +566,7 @@ export function ApplicationFormDialog() {
                       id={field.name}
                       type="date"
                       {...field}
-                      value={field.value ? field.value.split('T')[0] : ''} // Ensure date is formatted for input
+                      value={field.value instanceof Date ? field.value.toISOString().split('T')[0] : (field.value || '')} // Ensure date is formatted for input
                       className={fieldState.invalid ? 'border-destructive' : ''}
                     />
                     {fieldState.error && (
