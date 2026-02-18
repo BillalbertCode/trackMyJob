@@ -4,7 +4,7 @@ import {
   SubStatusType,
   LanguageType,
   JobType,
-} from "./generated/prisma/enums";
+} from "../generated/prisma/enums";
 
 export const CreateApplicationSchema = z.object({
   companyName: z.string().min(1, "Company name is required"),
