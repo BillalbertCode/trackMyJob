@@ -2,20 +2,37 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateApplicationDto } from './dto/create-application.dto';
 import { UpdateApplicationDto } from './dto/update-application.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { PaginationParams } from 'src/pagination/interfaces/pagination.interface';
 import {
-  AuditLog,
-  Application,
-  StatusType,
-  SubStatusType,
-} from '@trackmyjob/common/server';
+  PaginatedResponse,
+  PaginationParams,
+} from 'src/pagination/interfaces/pagination.interface';
+import { StatusType, SubStatusType, Prisma } from '@trackmyjob/common/server';
 
-// Define an interface for the return type of findOne
-export type ApplicationWithCompanyStats = Application & {
-  auditLogs?: AuditLog[];
+export const applicationWithLogs = {
+  include: {
+    auditLogs: true,
+  },
+} satisfies Prisma.ApplicationDefaultArgs;
+
+type ApplicationWithLogs = Prisma.ApplicationGetPayload<
+  typeof applicationWithLogs
+>;
+
+export type ApplicationWithCompanyStats = Omit<
+  ApplicationWithLogs,
+  'auditLogs'
+> & {
+  auditLogs?: ApplicationWithLogs['auditLogs'];
   totalCompanyPostulations: number;
   companyIsRepeated: boolean;
 };
+
+// Define an interface for the return type of findOne
+/* export type ApplicationWithCompanyStats = Application & {
+  auditLogs?: AuditLog[];
+  totalCompanyPostulations: number;
+  companyIsRepeated: boolean;
+}; */
 
 @Injectable()
 export class ApplicationsService {
@@ -61,7 +78,9 @@ export class ApplicationsService {
     };
   }
 
-  async findAll(params: PaginationParams) {
+  async findAll(
+    params: PaginationParams,
+  ): Promise<PaginatedResponse<ApplicationWithCompanyStats>> {
     // 1. Ejecutamos el conteo total, la data paginada Y el conteo por empresa
     const [total, applications, companyCounts] = await Promise.all([
       this.prisma.application.count(),
