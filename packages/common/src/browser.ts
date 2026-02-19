@@ -5,3 +5,4 @@ export * from './generated/prisma/models';
 export * from './validation/application.schema';
 export * from './prisma/types';
 export * from './contracts/applications/application-response.dto';
+export * from './contracts/common/pagination.interface';
