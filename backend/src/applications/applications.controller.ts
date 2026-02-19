@@ -10,14 +10,12 @@ import {
   ValidationPipe,
   ParseUUIDPipe,
 } from '@nestjs/common';
-import {
-  ApplicationsService,
-  ApplicationWithCompanyStats,
-} from './applications.service';
+import { ApplicationsService } from './applications.service';
 import { CreateApplicationDto } from './dto/create-application.dto';
 import { UpdateApplicationDto } from './dto/update-application.dto';
 import { PaginationDto } from 'src/pagination/dto/pagination.dto/pagination.dto';
 import { PaginatedResponse } from 'src/pagination/interfaces/pagination.interface'; // <- Nuevo import
+import { ApplicationWithCompanyStats } from '@trackmyjob/common/server';
 
 @Controller('applications')
 export class ApplicationsController {

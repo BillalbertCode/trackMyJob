@@ -6,33 +6,8 @@ import {
   PaginatedResponse,
   PaginationParams,
 } from 'src/pagination/interfaces/pagination.interface';
-import { StatusType, SubStatusType, Prisma } from '@trackmyjob/common/server';
-
-export const applicationWithLogs = {
-  include: {
-    auditLogs: true,
-  },
-} satisfies Prisma.ApplicationDefaultArgs;
-
-type ApplicationWithLogs = Prisma.ApplicationGetPayload<
-  typeof applicationWithLogs
->;
-
-export type ApplicationWithCompanyStats = Omit<
-  ApplicationWithLogs,
-  'auditLogs'
-> & {
-  auditLogs?: ApplicationWithLogs['auditLogs'];
-  totalCompanyPostulations: number;
-  companyIsRepeated: boolean;
-};
-
-// Define an interface for the return type of findOne
-/* export type ApplicationWithCompanyStats = Application & {
-  auditLogs?: AuditLog[];
-  totalCompanyPostulations: number;
-  companyIsRepeated: boolean;
-}; */
+import { StatusType, SubStatusType } from '@trackmyjob/common/server';
+import { ApplicationWithCompanyStats } from '@trackmyjob/common/server';
 
 @Injectable()
 export class ApplicationsService {

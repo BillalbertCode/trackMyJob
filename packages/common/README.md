@@ -1,17 +1,23 @@
-
-    1 packages/common/src/
-    2 ├── browser.ts          # Punto de entrada para el Frontend
-    3 ├── server.ts           # Punto de entrada para el Backend
-    4 ├── schemas/            # Esquemas de Zod (Validación + Tipos inferidos)
-    5 │   └── application.schema.ts
-    6 ├── interfaces/         # Interfaces puras de TypeScript (DTOs, Respuestas
-      API)
-    7 │   ├── api-responses.ts
-    8 │   └── application.interface.ts
-    9 ├── constants/          # Enums, mensajes de error, códigos de estado   
-    10 │   └── error-codes.ts
-    11 └── api/                # Definición de "contratos" (firmas de métodos/promesas)
-    12     └── application.contract.ts
+packages/shared/
+├── src/
+│   ├── contracts/
+│   │   ├── applications/
+│   │   │   ├── create-application.dto.ts
+│   │   │   └── application-response.dto.ts
+│   │   └── users/
+│   ├── domain/
+│   │   ├── enums.ts          # StatusType, SubStatusType
+│   │   └── constants.ts      # Códigos error, mensajes
+│   ├── prisma/
+│   │   ├── types.ts          # ApplicationWithLogs, GetPayload
+│   │   └── client.ts         # Extended PrismaClient
+│   └── validation/
+│       ├── application.schema.ts  # Zod + IApplication
+│       └── index.ts
+├── prisma/
+│   └── schema.prisma         # MASTER schema
+├── package.json
+└── tsconfig.json
 
 
 ---
