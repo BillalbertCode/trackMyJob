@@ -71,6 +71,13 @@ export const columns: ColumnDef<ApplicationResponseDto>[] = [
     },
   },
   {
+    accessorKey: "positionName",
+    header: "Position",
+    cell: ({ row }) => (
+      <div className="font-medium text-slate-700">{row.getValue("positionName")}</div>
+    ),
+  },
+  {
     accessorKey: "status",
     header: "Status",
     cell: ({ row }) => {
