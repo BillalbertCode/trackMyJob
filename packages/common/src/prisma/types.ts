@@ -1,4 +1,4 @@
-import { Prisma } from '../server';
+import { Prisma } from '../generated/prisma/client';
 
 // Applications
 export const applicationWithLogs = {
@@ -7,7 +7,7 @@ export const applicationWithLogs = {
   },
 } satisfies Prisma.ApplicationDefaultArgs;
 
-type ApplicationWithLogs = Prisma.ApplicationGetPayload<
+export type ApplicationWithLogs = Prisma.ApplicationGetPayload<
   typeof applicationWithLogs
 >;
 

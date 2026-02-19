@@ -5,9 +5,10 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import {
   PaginatedResponse,
   PaginationParams,
-} from 'src/pagination/interfaces/pagination.interface';
-import { StatusType, SubStatusType } from '@trackmyjob/common/server';
-import { ApplicationWithCompanyStats } from '@trackmyjob/common/server';
+  StatusType,
+  SubStatusType,
+  ApplicationWithCompanyStats,
+} from '@trackmyjob/common/server';
 
 @Injectable()
 export class ApplicationsService {
