@@ -124,6 +124,7 @@ export default function ApplicationsPage() {
                 data={data}
                 meta={meta}
                 onPageChange={handlePageChange}
+                onDelete={handleDelete}
               />
             ) : (
               <div className="flex flex-col items-center justify-center py-24 text-center space-y-4 border-2 border-dashed rounded-lg bg-slate-50/50">

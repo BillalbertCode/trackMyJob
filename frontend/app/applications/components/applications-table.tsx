@@ -1,17 +1,10 @@
 "use client";
 
-import * as React from "react";
 import Link from "next/link";
 import {
   ColumnDef,
-  ColumnFiltersState,
-  SortingState,
-  VisibilityState,
   flexRender,
   getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table";
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
@@ -152,16 +145,55 @@ interface ApplicationsTableProps {
     hasPrev: boolean;
   };
   onPageChange: (page: number) => void;
+  onDelete?: (id: string) => void;
 }
 
 export function ApplicationsTable({
   data,
   meta,
   onPageChange,
+  onDelete,
 }: ApplicationsTableProps) {
   const table = useReactTable({
     data,
-    columns,
+    columns: columns.map((col) => {
+      if (col.id === "actions") {
+        return {
+          ...col,
+          cell: ({ row }: { row: { original: ApplicationResponseDto } }) => {
+            const application = row.original;
+            return (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="h-8 w-8 p-0">
+                    <span className="sr-only">Open menu</span>
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+                  <DropdownMenuItem asChild>
+                    <Link href={`/applications/${application.id}`} className="flex items-center">
+                      <Pencil className="mr-2 h-4 w-4" />
+                      Editar
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="text-red-600 focus:bg-red-50 focus:text-red-600"
+                    onClick={() => onDelete?.(application.id)}
+                  >
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    Eliminar
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            );
+          },
+        };
+      }
+      return col;
+    }),
     getCoreRowModel: getCoreRowModel(),
     manualPagination: true,
   });
