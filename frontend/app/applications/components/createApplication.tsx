@@ -7,6 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import toast, { Toaster } from 'react-hot-toast';
 
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import {
   Dialog,
   DialogContent,
@@ -23,7 +24,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 
 
-import { Save, Send, Trash2, Plus, NotepadText, Trash, FileCheck, FileX, ServerOff } from 'lucide-react';
+import { Save, Send, Trash2, Plus, NotepadText, Trash, FileCheck, FileX, ServerOff, ChevronDownIcon, CalendarIcon } from 'lucide-react';
 import {
   StatusType,
   SubStatusType,
@@ -32,6 +33,14 @@ import {
   CreateApplicationSchema,
   CreateApplication,
 } from '@trackmyjob/common/browser';
+import { format } from "date-fns";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Field, FieldGroup, FieldLabel, FieldError } from "@/components/ui/field";
 
 const DRAFT_KEY = 'application-form-draft';
 const DRAFT_INTERVAL = 5000;
@@ -40,6 +49,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export function ApplicationFormDialog() {
   const [open, setOpen] = useState(false);
+  const [dateOpen, setDateOpen] = useState(false);
   
   const form = useForm<CreateApplication>({
     resolver: zodResolver(CreateApplicationSchema),
@@ -57,11 +67,31 @@ export function ApplicationFormDialog() {
       cvSend: "",
       notes: "",
       offerDate: undefined,
-      experienceRequired: 0, // Set default to empty string for number inputs
-      userScore: 0, // Set default to empty string for number inputs
+      experienceRequired: 0,
+      userScore: 0,
     },
-    mode: "onBlur", // Validar cuando el usuario sale del campo
+    mode: "onBlur",
   });
+
+  // Helper to update date and time correctly
+  const handleDateChange = (newDate: Date | undefined, currentTime: string, onChange: (d: Date | undefined) => void) => {
+    if (!newDate) {
+      onChange(undefined);
+      return;
+    }
+    const [hours, minutes, seconds] = currentTime.split(":").map(Number);
+    const updatedDate = new Date(newDate);
+    updatedDate.setHours(hours || 0, minutes || 0, seconds || 0);
+    onChange(updatedDate);
+  };
+
+  const handleTimeChange = (newTime: string, currentDate: Date | undefined, onChange: (d: Date | undefined) => void) => {
+    if (!currentDate) return;
+    const [hours, minutes, seconds] = newTime.split(":").map(Number);
+    const updatedDate = new Date(currentDate);
+    updatedDate.setHours(hours || 0, minutes || 0, seconds || 0);
+    onChange(updatedDate);
+  };
 
 
   // Lógica de Borrador
@@ -559,19 +589,62 @@ export function ApplicationFormDialog() {
                 name="offerDate"
                 control={form.control}
                 render={({ field, fieldState }) => (
-                  <div className="space-y-2">
-                    <Label htmlFor={field.name}>Fecha de Oferta</Label>
-                    <Input
-                      id={field.name}
-                      type="date"
-                      {...field}
-                      value={field.value instanceof Date ? field.value.toISOString().split('T')[0] : (field.value || '')} // Ensure date is formatted for input
-                      className={fieldState.invalid ? 'border-destructive' : ''}
-                    />
+                  <FieldGroup className="flex-row items-end gap-4">
+                    <Field className="flex-1">
+                      <FieldLabel htmlFor="offer-date-picker">Fecha de Oferta</FieldLabel>
+                      <Popover open={dateOpen} onOpenChange={setDateOpen}>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            id="offer-date-picker"
+                            className={cn(
+                              "w-full justify-between font-normal h-10 px-3",
+                              !field.value && "text-muted-foreground",
+                              fieldState.invalid && "border-destructive"
+                            )}
+                          >
+                            <span className="truncate">
+                              {field.value instanceof Date ? format(field.value, "PPP") : "Seleccionar fecha"}
+                            </span>
+                            <CalendarIcon className="h-4 w-4 opacity-50" />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={field.value instanceof Date ? field.value : undefined}
+                            onSelect={(d) => {
+                              const currentTime = field.value instanceof Date 
+                                ? format(field.value, "HH:mm:ss") 
+                                : "00:00:00";
+                              handleDateChange(d, currentTime, field.onChange);
+                              setDateOpen(false);
+                            }}
+                            initialFocus
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </Field>
+                    <Field className="w-32">
+                      <FieldLabel htmlFor="offer-time-picker">Hora</FieldLabel>
+                      <Input
+                        type="time"
+                        id="offer-time-picker"
+                        step="1"
+                        className={cn(
+                          "bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none h-10",
+                          fieldState.invalid && "border-destructive"
+                        )}
+                        value={field.value instanceof Date ? format(field.value, "HH:mm:ss") : ""}
+                        onChange={(e) => {
+                          handleTimeChange(e.target.value, field.value instanceof Date ? field.value : new Date(), field.onChange);
+                        }}
+                      />
+                    </Field>
                     {fieldState.error && (
-                      <p className="text-sm text-destructive">{fieldState.error.message}</p>
+                      <FieldError className="basis-full">{fieldState.error.message}</FieldError>
                     )}
-                  </div>
+                  </FieldGroup>
                 )}
               />
             </form>
