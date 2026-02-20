@@ -166,7 +166,8 @@ export class ApplicationsService {
     const subStatusChanged =
       newSubStatus !== undefined && newSubStatus !== currentApp.subStatus;
 
-    const needsAuditLog = statusChanged || subStatusChanged;
+    const hasNewAuditNote = !!auditLogNotes && auditLogNotes.trim().length > 0;
+    const needsAuditLog = statusChanged || subStatusChanged || hasNewAuditNote;
 
     await this.prisma.$transaction(async (tx) => {
       await tx.application.update({
