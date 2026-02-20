@@ -37,7 +37,8 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 
-import { ApplicationResponseDto } from "@trackmyjob/common/browser";
+import { ApplicationResponseDto, UpdateApplication, StatusType, SubStatusType } from "@trackmyjob/common/browser";
+import { StatusSelector } from "./status-selector";
 
 export const columns: ColumnDef<ApplicationResponseDto>[] = [
   {
@@ -80,24 +81,32 @@ export const columns: ColumnDef<ApplicationResponseDto>[] = [
   {
     accessorKey: "status",
     header: "Status",
-    cell: ({ row }) => {
-      const status = row.getValue("status") as string;
+    cell: ({ row, table }) => {
+      const application = row.original;
+      const onUpdateSuccess = (table.options.meta as any)?.onUpdateSuccess;
       return (
-        <Badge variant="secondary" className="capitalize">
-          {status.toLowerCase().replace("_", " ")}
-        </Badge>
+        <StatusSelector
+          id={application.id}
+          currentStatus={application.status as StatusType}
+          type="status"
+          onUpdateSuccess={onUpdateSuccess}
+        />
       );
     },
   },
   {
     accessorKey: "subStatus",
     header: "Substatus",
-    cell: ({ row }) => {
-      const subStatus = row.getValue("subStatus") as string;
+    cell: ({ row, table }) => {
+      const application = row.original;
+      const onUpdateSuccess = (table.options.meta as any)?.onUpdateSuccess;
       return (
-        <span className="text-sm text-muted-foreground capitalize">
-          {subStatus.toLowerCase().replace("_", " ")}
-        </span>
+        <StatusSelector
+          id={application.id}
+          currentSubStatus={application.subStatus as SubStatusType}
+          type="subStatus"
+          onUpdateSuccess={onUpdateSuccess}
+        />
       );
     },
   },
@@ -153,6 +162,7 @@ interface ApplicationsTableProps {
   };
   onPageChange: (page: number) => void;
   onDelete?: (id: string) => void;
+  onUpdateSuccess?: (id: string, updatedData: Partial<UpdateApplication>) => void;
 }
 
 export function ApplicationsTable({
@@ -160,9 +170,13 @@ export function ApplicationsTable({
   meta,
   onPageChange,
   onDelete,
+  onUpdateSuccess,
 }: ApplicationsTableProps) {
   const table = useReactTable({
     data,
+    meta: {
+      onUpdateSuccess,
+    },
     columns: columns.map((col) => {
       if (col.id === "actions") {
         return {

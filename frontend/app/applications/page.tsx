@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { ApplicationsTable } from "./components/applications-table";
-import { PaginatedResponse, ApplicationResponseDto } from "@trackmyjob/common/browser";
+import { PaginatedResponse, ApplicationResponseDto, UpdateApplication } from "@trackmyjob/common/browser";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Loader2, RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -45,6 +45,14 @@ export default function ApplicationsPage() {
 
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
+  };
+
+  const handleUpdateSuccess = (id: string, updatedData: Partial<UpdateApplication>) => {
+    setData((prev) => 
+      prev.map((app) => 
+        app.id === id ? { ...app, ...updatedData } : app
+      ) as ApplicationResponseDto[]
+    );
   };
 
   const handleDelete = async (id: string) => {
@@ -125,6 +133,7 @@ export default function ApplicationsPage() {
                 meta={meta}
                 onPageChange={handlePageChange}
                 onDelete={handleDelete}
+                onUpdateSuccess={handleUpdateSuccess}
               />
             ) : (
               <div className="flex flex-col items-center justify-center py-24 text-center space-y-4 border-2 border-dashed rounded-lg bg-slate-50/50">

@@ -29,3 +29,9 @@ export const CreateApplicationSchema = z.object({
 
 export type CreateApplicationInput = z.input<typeof CreateApplicationSchema>;
 export type CreateApplication = z.output<typeof CreateApplicationSchema>;
+
+export const UpdateApplicationSchema = CreateApplicationSchema.partial().extend({
+  auditLogNotes: z.string().optional(),
+});
+
+export type UpdateApplication = z.output<typeof UpdateApplicationSchema>;
