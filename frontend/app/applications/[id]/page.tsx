@@ -70,7 +70,6 @@ export default function SingleApplicationPage() {
         setApplication(freshData);
       }
       
-      toast.success("Cambios guardados");
     } catch (error) {
       console.error(error);
       toast.error("Error al guardar los cambios");
@@ -108,7 +107,7 @@ export default function SingleApplicationPage() {
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <span>Postulaciones</span>
           <span>/</span>
-          <span className="font-medium text-foreground truncate max-w-[200px]">
+          <span className="font-medium text-foreground truncate max-w-50">
             {application.companyName} - {application.positionName}
           </span>
         </div>
@@ -121,7 +120,7 @@ export default function SingleApplicationPage() {
       </header>
 
       <main className="flex-1 overflow-hidden">
-        <ResizablePanelGroup direction="horizontal">
+        <ResizablePanelGroup orientation="horizontal">
           <ResizablePanel defaultSize={75} minSize={50}>
             <ApplicationDetail 
               application={application} 
@@ -131,7 +130,7 @@ export default function SingleApplicationPage() {
           
           <ResizableHandle withHandle />
           
-          <ResizablePanel defaultSize={25} minSize={20} maxWidth={40}>
+          <ResizablePanel defaultSize={25} minSize={300} maxSize={1000}>
             <ApplicationSidebar 
               application={application} 
               onUpdate={handleUpdate} 

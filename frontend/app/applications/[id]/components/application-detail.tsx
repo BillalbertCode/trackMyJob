@@ -6,8 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import ReactMarkdown from "react-markdown";
-import { Pencil, FileText, Layout, Info, Banknote, MapPin, Briefcase } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { FileText, Layout, Info, Banknote, MapPin, Briefcase } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 
@@ -57,11 +56,10 @@ export function ApplicationDetail({
               />
             ) : (
               <h1 
-                className="text-5xl font-extrabold tracking-tight cursor-pointer hover:text-primary transition-colors flex items-center gap-4"
+                className="text-5xl font-extrabold tracking-tight cursor-text hover:text-primary transition-colors flex items-center gap-4"
                 onClick={() => setEditingTitle(true)}
               >
                 {application.companyName}
-                <Pencil className="h-6 w-6 opacity-0 group-hover:opacity-40 transition-opacity" />
               </h1>
             )}
           </div>
@@ -77,11 +75,10 @@ export function ApplicationDetail({
               />
             ) : (
               <p 
-                className="text-2xl text-muted-foreground cursor-pointer hover:text-foreground transition-colors flex items-center gap-3"
+                className="text-2xl text-muted-foreground cursor-text hover:text-foreground transition-colors flex items-center gap-3"
                 onClick={() => setEditingPosition(true)}
               >
                 {application.positionName}
-                <Pencil className="h-4 w-4 opacity-0 group-hover:opacity-40 transition-opacity" />
               </p>
             )}
           </div>
@@ -210,7 +207,7 @@ function DetailItem({
         <span className="text-[10px] font-bold uppercase tracking-wider">{label}</span>
       </div>
       <div 
-        className="group relative cursor-pointer"
+        className="group relative cursor-text"
         onClick={() => setEditing(true)}
       >
         {editing ? (
@@ -224,7 +221,6 @@ function DetailItem({
         ) : (
           <div className="flex items-center gap-2 text-sm font-medium hover:text-primary transition-colors h-8">
             {value}
-            <Pencil className="h-3 w-3 opacity-0 group-hover:opacity-40" />
           </div>
         )}
       </div>

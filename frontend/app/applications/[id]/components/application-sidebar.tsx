@@ -7,7 +7,6 @@ import {
   SubStatusType 
 } from "@trackmyjob/common/browser";
 import { StatusSelector } from "../../components/status-selector";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -17,7 +16,6 @@ import {
   Clock, 
   History, 
   Star, 
-  Globe,
   BriefcaseBusiness
 } from "lucide-react";
 import { format } from "date-fns";
@@ -141,7 +139,7 @@ export function ApplicationSidebar({
               </div>
               {log.notes && (
                 <div className="bg-white p-2.5 rounded-lg border border-slate-100 text-[11px] italic text-slate-600 shadow-sm leading-relaxed">
-                  "{log.notes}"
+                  &quot;{log.notes}&quot;
                 </div>
               )}
             </div>
