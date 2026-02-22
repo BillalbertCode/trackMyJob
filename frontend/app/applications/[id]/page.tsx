@@ -68,6 +68,7 @@ export default function SingleApplicationPage() {
         // Refetch to get new audit logs
         const freshData = await response.json();
         setApplication(freshData);
+        toast.success("Cambios guardados");
       }
       
     } catch (error) {

@@ -29,6 +29,7 @@ interface StatusSelectorProps {
   currentSubStatus?: SubStatusType;
   type: "status" | "subStatus";
   onUpdateSuccess: (id: string, updatedData: Partial<UpdateApplication>) => void;
+  externalSync?: boolean;
 }
 
 export function StatusSelector({
@@ -37,6 +38,7 @@ export function StatusSelector({
   currentSubStatus,
   type,
   onUpdateSuccess,
+  externalSync = false,
 }: StatusSelectorProps) {
   const [isUpdating, setIsUpdating] = useState(false);
   const [notes, setNotes] = useState("");
@@ -51,13 +53,22 @@ export function StatusSelector({
 
   const handleUpdate = useCallback(async (value: string, auditNotes?: string) => {
     if (!value) return;
-    setIsUpdating(true);
+
     const updatePayload: Partial<UpdateApplication> = {
       [type]: value,
       ...(auditNotes?.trim() ? { auditLogNotes: auditNotes } : {}),
     };
 
-    // Optimistic Update
+    if (externalSync) {
+      // If parent handles the API call
+      onUpdateSuccess(id, updatePayload);
+      setShowNotes(false);
+      setNotes("");
+      return;
+    }
+
+    setIsUpdating(true);
+    // Optimistic Update for internal use (like the main table)
     onUpdateSuccess(id, updatePayload);
     
     try {
@@ -68,9 +79,7 @@ export function StatusSelector({
         body: JSON.stringify(updatePayload),
       });
 
-      if (!response.ok) {
-        throw new Error("Failed to update");
-      }
+      if (!response.ok) throw new Error("Failed to update");
       
       toast.success(`${type === "status" ? "Estado" : "Sub-estado"} actualizado`);
       setShowNotes(false);
@@ -81,7 +90,7 @@ export function StatusSelector({
     } finally {
       setIsUpdating(false);
     }
-  }, [id, type, onUpdateSuccess]);
+  }, [id, type, onUpdateSuccess, externalSync]);
 
   const displayValue = currentValue?.toLowerCase().replace(/_/g, " ") || `Select ${type}`;
 
