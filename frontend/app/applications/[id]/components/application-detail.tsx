@@ -120,6 +120,11 @@ export function ApplicationDetail({
                   <Pencil className="h-4 w-4 opacity-0 group-hover:opacity-30 transition-opacity" />
                 </p>
               )}
+              {application.totalCompanyPostulations > 1 && (
+                <p className="text-sm font-normal italic text-muted-foreground/60 mt-1">
+                  + {application.totalCompanyPostulations} postulaciones en esta compañía
+                </p>
+              )}
             </div>
           </div>
 
