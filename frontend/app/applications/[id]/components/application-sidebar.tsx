@@ -8,12 +8,11 @@ import {
   SubStatusType 
 } from "@trackmyjob/common/browser";
 import { StatusSelector } from "../../components/status-selector";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
 import { 
   ExternalLink, 
   Calendar, 
-  Clock, 
   History, 
   Star, 
   BriefcaseBusiness,
@@ -40,6 +39,13 @@ export function ApplicationSidebar({
 }: ApplicationSidebarProps) {
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
+  // Score is 0-100 in DB, but we show 1-10 to the user
+  const displayScore = Math.round((application.userScore || 0) / 10);
+
+  const handleScoreChange = (vals: number[]) => {
+    onUpdate({ userScore: vals[0] * 10 });
+  };
+
   return (
     <div className="h-full border-l bg-background p-6 space-y-10 overflow-y-auto">
       {/* Quick Action */}
@@ -56,7 +62,7 @@ export function ApplicationSidebar({
         </Button>
       )}
 
-      {/* Activity Status (Moved Up) */}
+      {/* Activity Status */}
       <section className="space-y-2 px-1">
         <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
           <Calendar className="h-3 w-3" />
@@ -67,16 +73,16 @@ export function ApplicationSidebar({
         </p>
       </section>
 
-      {/* States Section */}
-      <section className="space-y-6">
+      {/* States Section (Row layout) */}
+      <section className="space-y-4">
         <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
           <BriefcaseBusiness className="h-3 w-3" />
           Proceso Actual
         </h3>
         
-        <div className="space-y-4">
-          <div className="space-y-1.5">
-            <label className="text-[9px] font-bold uppercase tracking-tighter text-muted-foreground/60">Estado General</label>
+        <div className="flex items-center gap-2">
+          <div className="flex-1 space-y-1.5">
+            <label className="text-[9px] font-bold uppercase tracking-tighter text-muted-foreground/60">Estado</label>
             <StatusSelector
               id={application.id}
               currentStatus={application.status as StatusType}
@@ -86,8 +92,8 @@ export function ApplicationSidebar({
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-[9px] font-bold uppercase tracking-tighter text-muted-foreground/60">Sub-estado Específico</label>
+          <div className="flex-1 space-y-1.5">
+            <label className="text-[9px] font-bold uppercase tracking-tighter text-muted-foreground/60">Sub-estado</label>
             <StatusSelector
               id={application.id}
               currentSubStatus={application.subStatus as SubStatusType}
@@ -99,29 +105,26 @@ export function ApplicationSidebar({
         </div>
       </section>
 
-      {/* Metrics Section */}
-      <section className="space-y-4 bg-muted/30 p-4 rounded-xl">
-        <div className="space-y-3">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-            <Star className="h-3 w-3" />
-            Interés
-          </label>
-          <div className="flex items-center gap-4">
-            <Input 
-              type="number"
-              min="0"
-              max="100"
-              className="h-8 w-16 text-xs bg-background border-border"
-              value={application.userScore || 0}
-              onChange={(e) => onUpdate({ userScore: parseInt(e.target.value) || 0 })}
-            />
-            <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden flex">
-              <div 
-                className="h-full bg-primary transition-all duration-500" 
-                style={{ width: `${application.userScore || 0}%` }}
-              />
-            </div>
+      {/* Metrics Section (Slider) */}
+      <section className="space-y-6 bg-muted/30 p-5 rounded-xl">
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+              <Star className="h-3 w-3" />
+              Interés
+            </label>
+            <span className="text-sm font-bold text-primary bg-background px-2 py-0.5 rounded border border-border shadow-sm">
+              {displayScore} / 10
+            </span>
           </div>
+          
+          <Slider
+            defaultValue={[displayScore]}
+            max={10}
+            step={1}
+            onValueChange={handleScoreChange}
+            className="py-2"
+          />
         </div>
       </section>
 
