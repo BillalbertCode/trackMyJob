@@ -17,7 +17,8 @@ import {
   Check,
   CalendarDays,
   Send,
-  History
+  History,
+  CornerDownLeft
 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
@@ -48,6 +49,8 @@ export function ApplicationDetail({
 }: ApplicationDetailProps) {
   const [editingTitle, setEditingTitle] = useState(false);
   const [editingPosition, setEditingPosition] = useState(false);
+  const [isEditingNotes, setIsEditingNotes] = useState(false);
+  const [isEditingAbout, setIsEditingAbout] = useState(false);
   
   const [localNotes, setLocalNotes] = useState(application.notes || "");
   const [localAbout, setLocalAbout] = useState(application.aboutJob || "");
@@ -68,7 +71,6 @@ export function ApplicationDetail({
 
   const latestLog = useMemo(() => {
     if (!application.auditLogs || application.auditLogs.length === 0) return null;
-    // Ordenamos por fecha para asegurar que tomamos el último real
     return [...application.auditLogs].sort((a, b) => 
       new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     )[0];
@@ -77,7 +79,7 @@ export function ApplicationDetail({
   return (
     <ScrollArea className="h-full bg-background">
       <div className="mx-auto max-w-4xl p-10 space-y-8">
-        {/* Compact Header Section */}
+        {/* Header Section */}
         <section className="space-y-6">
           <div className="flex flex-col gap-1">
             <div className="group relative w-fit">
@@ -122,7 +124,6 @@ export function ApplicationDetail({
           </div>
 
           <div className="space-y-4 pt-2">
-            {/* Row 1: Dates (Static Badges) */}
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="secondary" className="px-2.5 py-1 gap-2 bg-slate-100 text-slate-700 font-medium">
                 <Send className="h-3.5 w-3.5" />
@@ -135,10 +136,7 @@ export function ApplicationDetail({
                 </Badge>
               )}
             </div>
-
             <Separator className="opacity-40" />
-
-            {/* Row 2: Tech Details */}
             <div className="flex flex-wrap items-center gap-2">
               <CompactDetailItem 
                 icon={<MapPin className="h-3.5 w-3.5" />} 
@@ -171,8 +169,6 @@ export function ApplicationDetail({
                 onUpdate={(v) => onUpdate({ platformFound: v })}
               />
             </div>
-
-            {/* Row 3: Latest Activity Shortcut (Fixed Logic) */}
             {latestLog && (
               <div className="flex items-center gap-3 text-[11px] text-muted-foreground bg-muted/20 w-fit px-4 py-2 rounded-full border border-border/40 group hover:border-primary/20 transition-colors">
                  <History className="h-3.5 w-3.5 text-primary/60" />
@@ -196,61 +192,136 @@ export function ApplicationDetail({
 
         <Separator className="opacity-60" />
 
-        {/* Notes Section */}
+        {/* Personal Notes Card */}
         <section className="space-y-4">
           <div className="flex items-center gap-2 font-bold text-lg">
             <FileText className="h-5 w-5 text-primary/80" />
             <h2>Notas Personales</h2>
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <Textarea 
-              className="min-h-[250px] font-mono text-sm border-slate-200 focus-visible:ring-primary/20 bg-muted/5 p-4 resize-none rounded-xl"
-              placeholder="Escribe tus notas aquí (soporta Markdown)..."
-              value={localNotes}
-              onChange={(e) => {
-                setLocalNotes(e.target.value);
-                handleAutoSave("notes", e.target.value);
-              }}
-            />
-            <div className="min-h-[250px] prose prose-slate prose-sm max-w-none border rounded-xl p-6 bg-slate-50/30 overflow-auto">
-              <ReactMarkdown>
-                {localNotes || "*Sin notas aún*"}
-              </ReactMarkdown>
-            </div>
-          </div>
+          
+          <Card 
+            className={cn(
+              "border-border shadow-sm overflow-hidden rounded-xl transition-all bg-secondary/10",
+              !isEditingNotes && "hover:border-primary/40 cursor-pointer group"
+            )}
+            onClick={() => !isEditingNotes && setIsEditingNotes(true)}
+          >
+            <CardHeader className="bg-secondary/20 border-b py-2 px-4 flex flex-row items-center justify-between">
+              <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                Tus Notas
+              </CardTitle>
+              {isEditingNotes && (
+                 <Button 
+                  size="sm" 
+                  variant="ghost" 
+                  className="h-6 text-[10px] px-2 hover:bg-secondary/30"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsEditingNotes(false);
+                  }}
+                >
+                  Cerrar Editor
+                </Button>
+              )}
+            </CardHeader>
+            <CardContent className="p-0 min-h-[150px]">
+              {isEditingNotes ? (
+                <div className="flex flex-col">
+                  <Textarea 
+                    autoFocus
+                    className="min-h-[250px] font-mono text-sm border-none focus-visible:ring-0 bg-transparent p-6 resize-none"
+                    placeholder="Escribe tus notas aquí (soporta Markdown)..."
+                    value={localNotes}
+                    onChange={(e) => {
+                      setLocalNotes(e.target.value);
+                      handleAutoSave("notes", e.target.value);
+                    }}
+                  />
+                  <div className="px-4 py-2 border-t bg-secondary/5 flex justify-end">
+                     <p className="text-[9px] text-muted-foreground uppercase font-bold flex items-center gap-1 opacity-60">
+                        <CornerDownLeft className="h-2 w-2" />
+                        Guardado automático
+                     </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-8 prose prose-slate prose-sm max-w-none relative">
+                  <ReactMarkdown>
+                    {localNotes || "*Haz clic para añadir notas sobre este proceso...*"}
+                  </ReactMarkdown>
+                  <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-40 transition-opacity">
+                    <Pencil className="h-4 w-4" />
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </section>
 
         <Separator className="opacity-40" />
 
-        {/* About Job Section */}
+        {/* About Job Card */}
         <section className="space-y-4 pb-20">
           <div className="flex items-center gap-2 font-bold text-lg">
             <Info className="h-5 w-5 text-primary/80" />
             <h2>Sobre la vacante</h2>
           </div>
-          <Card className="border-slate-200 shadow-sm overflow-hidden rounded-xl">
-            <CardHeader className="bg-slate-50 border-b py-2 px-4">
+          
+          <Card 
+            className={cn(
+              "border-border shadow-sm overflow-hidden rounded-xl transition-all bg-background",
+              !isEditingAbout && "hover:border-primary/40 cursor-pointer group"
+            )}
+            onClick={() => !isEditingAbout && setIsEditingAbout(true)}
+          >
+            <CardHeader className="bg-muted/30 border-b py-2 px-4 flex flex-row items-center justify-between">
               <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                 Descripción Completa
               </CardTitle>
-            </CardHeader>
-            <CardContent className="p-0 flex flex-col lg:flex-row h-[400px]">
-              <div className="flex-1 p-4 border-r overflow-hidden flex flex-col bg-white">
-                <Textarea 
-                  className="flex-1 border-none focus-visible:ring-0 bg-transparent p-0 resize-none font-sans text-sm"
-                  placeholder="Pega aquí la descripción del trabajo..."
-                  value={localAbout}
-                  onChange={(e) => {
-                    setLocalAbout(e.target.value);
-                    handleAutoSave("aboutJob", e.target.value);
+              {isEditingAbout && (
+                 <Button 
+                  size="sm" 
+                  variant="ghost" 
+                  className="h-6 text-[10px] px-2"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsEditingAbout(false);
                   }}
-                />
-              </div>
-              <div className="flex-1 p-8 overflow-auto bg-slate-50/50 prose prose-slate prose-sm max-w-none">
-                <ReactMarkdown>
-                  {localAbout || "*Sin descripción registrada*"}
-                </ReactMarkdown>
-              </div>
+                >
+                  Cerrar Editor
+                </Button>
+              )}
+            </CardHeader>
+            <CardContent className="p-0 min-h-[150px]">
+              {isEditingAbout ? (
+                <div className="flex flex-col">
+                  <Textarea 
+                    autoFocus
+                    className="min-h-[300px] border-none focus-visible:ring-0 bg-transparent p-6 resize-none font-sans text-sm"
+                    placeholder="Pega aquí la descripción del trabajo..."
+                    value={localAbout}
+                    onChange={(e) => {
+                      setLocalAbout(e.target.value);
+                      handleAutoSave("aboutJob", e.target.value);
+                    }}
+                  />
+                  <div className="px-4 py-2 border-t bg-muted/10 flex justify-end">
+                     <p className="text-[9px] text-muted-foreground uppercase font-bold flex items-center gap-1 opacity-60">
+                        <CornerDownLeft className="h-2 w-2" />
+                        Guardado automático
+                     </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-8 prose prose-slate prose-sm max-w-none relative">
+                  <ReactMarkdown>
+                    {localAbout || "*Sin descripción registrada. Haz clic para añadir.*"}
+                  </ReactMarkdown>
+                  <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-40 transition-opacity">
+                    <Pencil className="h-4 w-4" />
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
         </section>
