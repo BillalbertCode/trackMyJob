@@ -126,6 +126,7 @@ export default function SingleApplicationPage() {
             <ApplicationDetail 
               application={application} 
               onUpdate={handleUpdate} 
+              key={application.id}
             />
           </ResizablePanel>
           

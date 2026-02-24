@@ -56,11 +56,6 @@ export function ApplicationDetail({
   const [localAbout, setLocalAbout] = useState(application.aboutJob || "");
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  useEffect(() => {
-    setLocalNotes(application.notes || "");
-    setLocalAbout(application.aboutJob || "");
-  }, [application.id, application.notes, application.aboutJob]);
-
   const handleAutoSave = (field: "notes" | "aboutJob", value: string) => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     
@@ -187,7 +182,7 @@ export function ApplicationDetail({
                  {latestLog.notes && (
                    <>
                     <Separator orientation="vertical" className="h-3 mx-1" />
-                    <span className="truncate max-w-[200px] italic">"{latestLog.notes}"</span>
+                    <span className="truncate max-w-50 italic">&quot;{latestLog.notes}&quot;</span>
                    </>
                  )}
               </div>
@@ -229,12 +224,12 @@ export function ApplicationDetail({
                 </Button>
               )}
             </CardHeader>
-            <CardContent className="p-0 min-h-[150px]">
+            <CardContent className="p-0 min-h-37.5">
               {isEditingNotes ? (
                 <div className="flex flex-col">
                   <Textarea 
                     autoFocus
-                    className="min-h-[250px] font-mono text-sm border-none focus-visible:ring-0 bg-transparent p-6 resize-none"
+                    className="min-h-62.5 font-mono text-sm border-none focus-visible:ring-0 bg-transparent p-6 resize-none"
                     placeholder="Escribe tus notas aquí (soporta Markdown)..."
                     value={localNotes}
                     onChange={(e) => {
@@ -297,12 +292,12 @@ export function ApplicationDetail({
                 </Button>
               )}
             </CardHeader>
-            <CardContent className="p-0 min-h-[150px]">
+            <CardContent className="p-0 min-h-37.5">
               {isEditingAbout ? (
                 <div className="flex flex-col">
                   <Textarea 
                     autoFocus
-                    className="min-h-[300px] border-none focus-visible:ring-0 bg-transparent p-6 resize-none font-sans text-sm"
+                    className="min-h-75 border-none focus-visible:ring-0 bg-transparent p-6 resize-none font-sans text-sm"
                     placeholder="Pega aquí la descripción del trabajo..."
                     value={localAbout}
                     onChange={(e) => {
@@ -368,7 +363,7 @@ function CompactDetailItem({
               className="px-2.5 py-1 gap-2 cursor-pointer hover:bg-slate-200 transition-colors bg-slate-100 text-slate-700 font-medium"
             >
               {icon}
-              <span className="max-w-[150px] truncate">{value}</span>
+              <span className="max-w-37.5 truncate">{value}</span>
             </Badge>
           </PopoverTrigger>
         </TooltipTrigger>

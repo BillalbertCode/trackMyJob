@@ -26,7 +26,6 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { cn } from "@/lib/utils";
 
 interface ApplicationSidebarProps {
   application: ApplicationResponseDto;
@@ -151,7 +150,7 @@ export function ApplicationSidebar({
           </div>
         </div>
 
-        <CollapsibleContent className="space-y-6 relative before:absolute before:left-[11px] before:top-2 before:bottom-0 before:w-px before:bg-border/60">
+        <CollapsibleContent className="space-y-6 relative before:absolute before:left-2.75 before:top-2 before:bottom-0 before:w-px before:bg-border/60">
           {application.auditLogs?.slice().reverse().map((log) => (
             <div key={log.id} className="relative pl-7 space-y-2">
               <div className="absolute left-0 top-1.5 h-6 w-6 rounded-full bg-background border border-border flex items-center justify-center z-10">
