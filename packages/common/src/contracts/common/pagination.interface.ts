@@ -1,3 +1,5 @@
+import { StatusType, SubStatusType } from "../../browser";
+
 export interface PaginationMeta {
   page: number;
   limit: number;
@@ -16,4 +18,7 @@ export interface PaginationParams {
   skip: number;
   take: number;
   orderBy: 'asc' | 'desc';
+  search: string;
+  status: StatusType;
+  subStatus: SubStatusType;
 }

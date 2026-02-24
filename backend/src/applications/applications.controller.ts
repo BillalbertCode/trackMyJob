@@ -52,6 +52,9 @@ export class ApplicationsController {
       skip,
       take: pagination.limit,
       orderBy: pagination.order,
+      search: pagination.search,
+      status: pagination.status,
+      subStatus: pagination.subStatus,
     };
 
     return this.applicationsService.findAll(params);

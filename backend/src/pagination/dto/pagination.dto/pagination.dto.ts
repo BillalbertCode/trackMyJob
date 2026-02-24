@@ -1,5 +1,6 @@
-import { IsEnum, IsInt, IsOptional, Max, Min } from 'class-validator';
+import { IsEnum, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 import { Type } from 'class-transformer';
+import { StatusType, SubStatusType } from '@trackmyjob/common/browser';
 
 export class PaginationDto {
   @IsOptional()
@@ -18,4 +19,16 @@ export class PaginationDto {
   @IsOptional()
   @IsEnum(['asc', 'desc'])
   order: 'asc' | 'desc' = 'desc';
+
+  @IsOptional()
+  @IsString()
+  search: string;
+
+  @IsOptional()
+  @IsString()
+  status: StatusType;
+
+  @IsOptional()
+  @IsString()
+  subStatus: SubStatusType;
 }
