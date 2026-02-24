@@ -59,34 +59,35 @@ export class ApplicationsService {
     params: PaginationParams,
   ): Promise<PaginatedResponse<ApplicationWithCompanyStats>> {
     //Ahi una forma menos compleja de escribir esto? Si, pero me da weba
-    const whereClausule: Prisma.ApplicationWhereInput = {
+    /* const whereClausule: Prisma.ApplicationWhereInput = {
       AND: [
         params.search
           ? {
-              OR: [
-                {
-                  companyName: { contains: params.search, mode: 'insensitive' },
+            OR: [
+              {
+                companyName: { contains: params.search, mode: 'insensitive' },
+              },
+              {
+                positionName: {
+                  contains: params.search,
+                  mode: 'insensitive',
                 },
-                {
-                  positionName: {
-                    contains: params.search,
-                    mode: 'insensitive',
-                  },
-                },
-              ],
-            }
+              },
+            ],
+          }
           : {},
         params.subStatus ? { subStatus: params.subStatus } : {},
         params.status ? { status: params.status } : {},
       ].filter(Boolean) as Prisma.ApplicationWhereInput['AND'],
-    } satisfies Prisma.ApplicationWhereInput;
+    } satisfies Prisma.ApplicationWhereInput; */
 
     // 1. Ejecutamos el conteo total, la data paginada Y el conteo por empresa
+    const whereClause = this.buildWhereClause(params);
 
     const [total, applications, companyCounts] = await Promise.all([
-      this.prisma.application.count(),
+      this.prisma.application.count({ where: whereClause }),
       this.prisma.application.findMany({
-        where: whereClausule,
+        where: whereClause,
         skip: params.skip,
         take: params.take,
         orderBy: { createdAt: params.orderBy },
@@ -128,8 +129,39 @@ export class ApplicationsService {
     };
   }
 
-  async count() {
-    return this.prisma.application.count();
+  async count(params: PaginationParams) {
+    const whereClausule = this.buildWhereClause(params);
+
+    return this.prisma.application.count({ where: whereClausule });
+  }
+
+  private buildWhereClause(
+    params: PaginationParams,
+  ): Prisma.ApplicationWhereInput {
+    const conditions: Prisma.ApplicationWhereInput[] = [];
+
+    if (params.search) {
+      conditions.push({
+        OR: [
+          { companyName: { contains: params.search, mode: 'insensitive' } },
+          { positionName: { contains: params.search, mode: 'insensitive' } },
+        ],
+      });
+    }
+
+    if (params.status) {
+      conditions.push({
+        status: params.status,
+      });
+    }
+
+    if (params.subStatus) {
+      conditions.push({
+        subStatus: params.subStatus,
+      });
+    }
+
+    return conditions.length ? { AND: conditions } : {};
   }
 
   async getCompaniesStats() {
