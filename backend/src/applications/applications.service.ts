@@ -58,29 +58,6 @@ export class ApplicationsService {
   async findAll(
     params: PaginationParams,
   ): Promise<PaginatedResponse<ApplicationWithCompanyStats>> {
-    //Ahi una forma menos compleja de escribir esto? Si, pero me da weba
-    /* const whereClausule: Prisma.ApplicationWhereInput = {
-      AND: [
-        params.search
-          ? {
-            OR: [
-              {
-                companyName: { contains: params.search, mode: 'insensitive' },
-              },
-              {
-                positionName: {
-                  contains: params.search,
-                  mode: 'insensitive',
-                },
-              },
-            ],
-          }
-          : {},
-        params.subStatus ? { subStatus: params.subStatus } : {},
-        params.status ? { status: params.status } : {},
-      ].filter(Boolean) as Prisma.ApplicationWhereInput['AND'],
-    } satisfies Prisma.ApplicationWhereInput; */
-
     // 1. Ejecutamos el conteo total, la data paginada Y el conteo por empresa
     const whereClause = this.buildWhereClause(params);
 
