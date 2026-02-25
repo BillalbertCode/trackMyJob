@@ -18,7 +18,7 @@ export interface PaginationParams {
   skip: number;
   take: number;
   orderBy: 'asc' | 'desc';
-  search: string;
-  status: StatusType;
-  subStatus: SubStatusType;
+  search?: string;
+  status?: StatusType;
+  subStatus?: SubStatusType;
 }

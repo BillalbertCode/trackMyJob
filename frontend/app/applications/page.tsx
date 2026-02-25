@@ -1,7 +1,8 @@
-"use client";
-
-import { useEffect, useState, useCallback } from "react";
+"use client"
+import { useEffect, useState, useCallback, Suspense } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import { ApplicationsTable } from "./components/applications-table";
+import { ApplicationsFilters } from "./components/applications-filters";
 import { PaginatedResponse, ApplicationResponseDto, UpdateApplication } from "@trackmyjob/common/browser";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Loader2, RefreshCcw } from "lucide-react";
@@ -9,19 +10,34 @@ import { Button } from "@/components/ui/button";
 import { ApplicationFormDialog } from "./components/createApplication";
 import toast, { Toaster } from "react-hot-toast";
 
-export default function ApplicationsPage() {
+function ApplicationsContent() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
   const [data, setData] = useState<ApplicationResponseDto[]>([]);
   const [meta, setMeta] = useState<PaginatedResponse<ApplicationResponseDto>["meta"] | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [page, setPage] = useState(1);
 
-  const fetchData = useCallback(async (currentPage: number) => {
+  const page = Number(searchParams.get("page")) || 1;
+  const search = searchParams.get("search") || "";
+  const status = searchParams.get("status") || "";
+  const subStatus = searchParams.get("subStatus") || "";
+
+  const fetchData = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
       const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
-      const response = await fetch(`${baseUrl}/applications?page=${currentPage}&limit=10&order=desc`);
+      const params = new URLSearchParams();
+      params.append("page", page.toString());
+      params.append("limit", "10");
+      params.append("order", "desc");
+      if (search) params.append("search", search);
+      if (status) params.append("status", status);
+      if (subStatus) params.append("subStatus", subStatus);
+
+      const response = await fetch(`${baseUrl}/applications?${params.toString()}`);
       
       if (!response.ok) {
         throw new Error(`Error fetching data: ${response.statusText}`);
@@ -37,14 +53,16 @@ export default function ApplicationsPage() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [page, search, status, subStatus]);
 
   useEffect(() => {
-    fetchData(page);
-  }, [fetchData, page]);
+    fetchData();
+  }, [fetchData]);
 
   const handlePageChange = (newPage: number) => {
-    setPage(newPage);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("page", newPage.toString());
+    router.push(`?${params.toString()}`);
   };
 
   const handleUpdateSuccess = (id: string, updatedData: Partial<UpdateApplication>) => {
@@ -66,7 +84,7 @@ export default function ApplicationsPage() {
 
       if (response.ok) {
         toast.success("Postulación eliminada");
-        fetchData(page);
+        fetchData();
       } else {
         toast.error("Error al eliminar la postulación");
       }
@@ -91,7 +109,7 @@ export default function ApplicationsPage() {
           <Button 
             variant="outline" 
             size="icon" 
-            onClick={() => fetchData(page)}
+            onClick={() => fetchData()}
             disabled={isLoading}
             title="Refrescar datos"
           >
@@ -102,16 +120,19 @@ export default function ApplicationsPage() {
       </div>
 
       <div className="grid gap-6">
-        <Card className="shadow-sm border-slate-200">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <div className="space-y-1">
-              <CardTitle className="text-2xl font-bold text-slate-800">Últimas Postulaciones</CardTitle>
-              <CardDescription>
-                Resumen rápido de tu actividad reciente.
-              </CardDescription>
-            </div>
+        <Card className="shadow-sm border-border">
+          <CardHeader className="space-y-4">
+            <div className="flex flex-row items-center justify-between space-y-0">
+              <div className="space-y-1">
+                <CardTitle className="text-2xl font-bold text-foreground">Postulaciones</CardTitle>
+                <CardDescription>
+                  Resumen rápido de tu actividad reciente.
+                </CardDescription>
+              </div>
+            </div>  
+            <ApplicationsFilters />
           </CardHeader>
-          <CardContent className="pt-6">
+          <CardContent className="pt-2">
             {isLoading && data.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-20 space-y-4">
                 <Loader2 className="h-12 w-12 animate-spin text-primary/60" />
@@ -119,12 +140,12 @@ export default function ApplicationsPage() {
               </div>
             ) : error ? (
               <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
-                <div className="bg-red-50 text-red-600 p-6 rounded-full">
+                <div className="bg-destructive/10 text-destructive p-6 rounded-full">
                   <span className="text-4xl">⚠️</span>
                 </div>
                 <div className="max-w-md">
-                  <p className="text-lg font-semibold text-slate-900">{error}</p>
-                  <Button variant="link" onClick={() => fetchData(page)}>Reintentar</Button>
+                  <p className="text-lg font-semibold text-foreground">{error}</p>
+                  <Button variant="link" onClick={() => fetchData()}>Reintentar</Button>
                 </div>
               </div>
             ) : meta ? (
@@ -136,8 +157,8 @@ export default function ApplicationsPage() {
                 onUpdateSuccess={handleUpdateSuccess}
               />
             ) : (
-              <div className="flex flex-col items-center justify-center py-24 text-center space-y-4 border-2 border-dashed rounded-lg bg-slate-50/50">
-                <p className="text-xl font-medium text-slate-500">No tienes postulaciones registradas aún.</p>
+              <div className="flex flex-col items-center justify-center py-24 text-center space-y-4 border-2 border-dashed border-border rounded-lg bg-muted/50">
+                <p className="text-xl font-medium text-muted-foreground">No tienes postulaciones registradas aún.</p>
                 <ApplicationFormDialog />
               </div>
             )}
@@ -145,5 +166,17 @@ export default function ApplicationsPage() {
         </Card>
       </div>
     </div>
+  );
+}
+
+export default function ApplicationsPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+      </div>
+    }>
+      <ApplicationsContent />
+    </Suspense>
   );
 }

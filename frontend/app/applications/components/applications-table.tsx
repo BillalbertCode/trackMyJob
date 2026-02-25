@@ -6,6 +6,7 @@ import {
   flexRender,
   getCoreRowModel,
   useReactTable,
+  RowData,
 } from "@tanstack/react-table";
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 
@@ -39,6 +40,15 @@ import {
 
 import { ApplicationResponseDto, UpdateApplication, StatusType, SubStatusType } from "@trackmyjob/common/browser";
 import { StatusSelector } from "./status-selector";
+import { TableMeta } from "@tanstack/react-table";
+
+declare module "@tanstack/react-table" {
+  interface TableMeta<TData extends RowData> {
+    onUpdateSuccess?: (id: string, updatedData: Partial<UpdateApplication>) => void;
+  }
+} 
+
+
 
 export const columns: ColumnDef<ApplicationResponseDto>[] = [
   {
@@ -83,13 +93,13 @@ export const columns: ColumnDef<ApplicationResponseDto>[] = [
     header: "Status",
     cell: ({ row, table }) => {
       const application = row.original;
-      const onUpdateSuccess = (table.options.meta as any)?.onUpdateSuccess;
+      const onUpdateSuccess = table.options.meta?.onUpdateSuccess;
       return (
         <StatusSelector
           id={application.id}
           currentStatus={application.status as StatusType}
           type="status"
-          onUpdateSuccess={onUpdateSuccess}
+          onUpdateSuccess={onUpdateSuccess || (() => {})}
         />
       );
     },
@@ -99,13 +109,13 @@ export const columns: ColumnDef<ApplicationResponseDto>[] = [
     header: "Substatus",
     cell: ({ row, table }) => {
       const application = row.original;
-      const onUpdateSuccess = (table.options.meta as any)?.onUpdateSuccess;
+      const onUpdateSuccess = table.options.meta?.onUpdateSuccess;
       return (
         <StatusSelector
           id={application.id}
           currentSubStatus={application.subStatus as SubStatusType}
           type="subStatus"
-          onUpdateSuccess={onUpdateSuccess}
+          onUpdateSuccess={onUpdateSuccess || (() => {})}
         />
       );
     },
