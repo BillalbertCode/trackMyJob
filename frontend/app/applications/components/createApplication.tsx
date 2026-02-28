@@ -1,4 +1,3 @@
-// Refacotirzar componente, no usa shadcn de una forma adecuada, esto fue generado por IA
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -22,9 +21,10 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
+import { Slider } from '@/components/ui/slider';
 
 
-import { Save, Send, Trash2, Plus, NotepadText, Trash, FileCheck, FileX, ServerOff, ChevronDownIcon, CalendarIcon } from 'lucide-react';
+import { Save, Send, Trash2, Plus, NotepadText, Trash, FileCheck, FileX, ServerOff, CalendarIcon } from 'lucide-react';
 import {
   StatusType,
   SubStatusType,
@@ -465,25 +465,25 @@ export function ApplicationFormDialog() {
                 )}
               />
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Controller
                   name="userScore"
                   control={form.control}
-                  render={({ field, fieldState }) => (
-                    <div className="space-y-2">
-                      <Label htmlFor={field.name}>Puntuación (0-100)</Label>
-                      <Input
-                        id={field.name}
-                        type="number"
-                        min="0"
-                        max="100"
-                        {...field}
-                        onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : "")}
-                        className={fieldState.invalid ? 'border-destructive' : ''}
+                  render={({ field }) => (
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <Label>Puntuación de Interés</Label>
+                        <span className="text-xs font-bold bg-muted px-2 py-0.5 rounded border border-border">
+                          {Math.round((field.value || 0) / 10)} / 10
+                        </span>
+                      </div>
+                      <Slider
+                        value={[Math.round((field.value || 0) / 10)]}
+                        max={10}
+                        step={1}
+                        onValueChange={(vals) => field.onChange(vals[0] * 10)}
+                        className="py-2"
                       />
-                      {fieldState.error && (
-                        <p className="text-sm text-destructive">{fieldState.error.message}</p>
-                      )}
                     </div>
                   )}
                 />
