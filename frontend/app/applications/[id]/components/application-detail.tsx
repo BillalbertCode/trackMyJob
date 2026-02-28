@@ -125,12 +125,12 @@ export function ApplicationDetail({
 
           <div className="space-y-4 pt-2">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="secondary" className="px-2.5 py-1 gap-2 bg-slate-100 text-slate-700 font-medium">
+              <Badge variant="secondary" className="px-2.5 py-1 gap-2 bg-secondary/50 text-secondary-foreground font-medium border-border/50">
                 <Send className="h-3.5 w-3.5" />
                 Postulado el {format(new Date(application.postulatedAt), "d 'de' MMM", { locale: es })}
               </Badge>
               {application.offerDate && (
-                <Badge variant="secondary" className="px-2.5 py-1 gap-2 bg-slate-100 text-slate-700 font-medium opacity-80">
+                <Badge variant="secondary" className="px-2.5 py-1 gap-2 bg-secondary/30 text-secondary-foreground font-medium opacity-80 border-border/50">
                   <CalendarDays className="h-3.5 w-3.5" />
                   Oferta: {format(new Date(application.offerDate), "d 'de' MMM", { locale: es })}
                 </Badge>
@@ -245,14 +245,14 @@ export function ApplicationDetail({
                   </div>
                 </div>
               ) : (
-                <div className="p-8 prose prose-slate prose-sm max-w-none relative">
-                  <ReactMarkdown>
-                    {localNotes || "*Haz clic para añadir notas sobre este proceso...*"}
-                  </ReactMarkdown>
-                  <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-40 transition-opacity">
-                    <Pencil className="h-4 w-4" />
-                  </div>
-                </div>
+            <div className="min-h-62.5 prose prose-sm max-w-none border rounded-xl p-6 bg-muted/20 overflow-auto">
+              <ReactMarkdown>
+                {localNotes || "*Haz clic para añadir notas sobre este proceso...*"}
+              </ReactMarkdown>
+              <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-40 transition-opacity">
+                <Pencil className="h-4 w-4" />
+              </div>
+            </div>
               )}
             </CardContent>
           </Card>
@@ -274,7 +274,7 @@ export function ApplicationDetail({
             )}
             onClick={() => !isEditingAbout && setIsEditingAbout(true)}
           >
-            <CardHeader className="bg-muted/30 border-b py-2 px-4 flex flex-row items-center justify-between">
+            <CardHeader className="bg-muted border-b py-2 px-4 flex flex-row items-center justify-between">
               <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                 Descripción Completa
               </CardTitle>
@@ -313,7 +313,7 @@ export function ApplicationDetail({
                   </div>
                 </div>
               ) : (
-                <div className="p-8 prose prose-slate prose-sm max-w-none relative">
+                <div className="p-8 prose prose-sm max-w-none relative bg-muted/10">
                   <ReactMarkdown>
                     {localAbout || "*Sin descripción registrada. Haz clic para añadir.*"}
                   </ReactMarkdown>
@@ -360,7 +360,7 @@ function CompactDetailItem({
           <PopoverTrigger asChild>
             <Badge 
               variant="secondary" 
-              className="px-2.5 py-1 gap-2 cursor-pointer hover:bg-slate-200 transition-colors bg-slate-100 text-slate-700 font-medium"
+              className="px-2.5 py-1 gap-2 cursor-pointer hover:bg-secondary/80 transition-colors bg-secondary/50 text-secondary-foreground font-medium border-border/50"
             >
               {icon}
               <span className="max-w-37.5 truncate">{value}</span>
